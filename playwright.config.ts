@@ -6,6 +6,8 @@ const PORT = Number(process.env.PW_PORT ?? 3100);
 export default defineConfig({
   testDir: "./e2e",
   fullyParallel: true,
+  // The tests mostly wait on animations, not the CPU, so use every core.
+  workers: "100%",
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 2 : 0,
   reporter: "list",
@@ -15,8 +17,21 @@ export default defineConfig({
   },
   projects: [
     {
+      // Vera plays on an iPad held in landscape, so this is the primary target.
+      // Only Chromium is installed here and in CI, so the iPad profile runs on
+      // it. The layout depends on viewport size, not on the browser engine.
+      name: "ipad-landscape",
+      use: {
+        ...devices["iPad (gen 6) landscape"],
+        defaultBrowserType: "chromium",
+        viewport: { width: 1024, height: 768 },
+        hasTouch: true,
+        isMobile: true,
+      },
+    },
+    {
+      // A phone is the secondary check: the game must still work one-handed.
       name: "phone",
-      // Vera plays on a phone, one-handed, so that is the viewport under test.
       use: { ...devices["Pixel 7"] },
     },
   ],

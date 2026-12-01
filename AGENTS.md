@@ -90,7 +90,7 @@ Add `?seed=<number>` to the URL to fix the word order. The tests use it.
 - `data/pictograms.json`: maps each word to an ARASAAC picture id.
 - `public/pictograms/`: the picture for each word.
 - `scripts/fetch-pictograms.mjs`: records how the pictures were chosen. It is not part of the build.
-- `e2e/game.spec.ts`: Playwright tests.
+- `e2e/`: Playwright tests. `helpers.ts` holds the shared helpers: start a round, read the word, solve a word, play a round, count lives, log sounds, stub speech, and check that nothing scrolls. Every spec imports from it. `game.spec.ts` is the core suite. `ipad.spec.ts` plays a whole Easy round on the iPad.
 - `.claude/skills/add-word/SKILL.md`: the procedure to add or change a word. Read it before you change a word or a picture.
 
 ## Commands
@@ -98,8 +98,14 @@ Add `?seed=<number>` to the URL to fix the word order. The tests use it.
 - `npm run dev`: start the dev server at `http://localhost:3000`.
 - `npm run build`: make the static site in `out/`.
 - `npm run lint`: run ESLint.
-- `npm run test:e2e`: build, serve `out/`, and run the Playwright tests.
+- `npm run test:e2e`: build, serve `out/`, and run the Playwright tests on both projects.
+- `npx playwright test --project=ipad-landscape`: run only the iPad tests.
+- `npx playwright test --project=phone`: run only the phone tests.
 - Do not deploy by hand. The Cloudflare GitHub app deploys the site each time a push reaches `main`.
+
+## Test projects
+
+Vera plays on an iPad in landscape. So `ipad-landscape` is the primary project (1024×768, touch). It is the first project. `phone` (Pixel 7) is the secondary project. Both run on Chromium, and both run every test. A test that only makes sense on one device calls `onlyOn(testInfo, IPAD)` or `onlyOn(testInfo, PHONE)` from `e2e/helpers.ts`. Do not set a viewport in a describe block. Let the project set it.
 
 ## Visual style
 

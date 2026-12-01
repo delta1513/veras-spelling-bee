@@ -1,6 +1,6 @@
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 import {
   DIFFICULTIES,
   ROUND_SIZE,
@@ -8,85 +8,25 @@ import {
   roundLength,
 } from "../lib/words";
 import type { Difficulty } from "../lib/types";
-
-const ALPHABET = "abcdefghijklmnopqrstuvwxyz";
-
-/**
- * Word order is random in normal play, so the tests pin it with `?seed=`.
- * Everything else here still reads the word off the page rather than assuming
- * which one came up.
- */
-async function start(page: Page, difficulty: Difficulty, seed = 1) {
-  // Each finished word pauses 1.5s; a fake clock lets solveWord skip that wait.
-  await page.clock.install();
-  await page.goto(`/?seed=${seed}`);
-  await page.getByTestId(`difficulty-${difficulty}`).click();
-  await expect(page.getByTestId("word-image")).toBeVisible();
-}
-
-/** Play a whole round, collecting the words in the order they appeared. */
-async function playRound(
-  page: Page,
-  difficulty: Difficulty,
-): Promise<string[]> {
-  const seen: string[] = [];
-  const total = roundLength(difficulty);
-
-  for (let i = 0; i < total; i++) {
-    seen.push(await currentWord(page));
-    await solveWord(page);
-    await page.getByTestId("btn-next").click();
-  }
-  return seen;
-}
-
-/** The word on screen, read from the pictogram's alt text. */
-async function currentWord(page: Page): Promise<string> {
-  return (await page.getByTestId("word-image").getAttribute("alt")) ?? "";
-}
-
-/** Where the arrow is pointing, or -1 once the word is complete. */
-async function cursorAt(page: Page): Promise<number> {
-  const arrow = page.getByTestId("cursor-arrow");
-  if ((await arrow.count()) === 0) return -1;
-  return Number(await arrow.getAttribute("data-cursor-index"));
-}
-
-/**
- * Tap the correct letters for the word currently on screen. Blanks are chosen
- * randomly by the app, so this follows the arrow rather than recomputing them.
- */
-async function solveWord(page: Page) {
-  const word = await currentWord(page);
-  // Blanks are fixed once the word is on screen, and the arrow works through
-  // them left to right, so reading them once is enough.
-  for (const index of await blankIndices(page)) {
-    await page.getByTestId(`key-${word[index]}`).click();
-  }
-  // Skip the end-of-word pause (CELEBRATE_MS) instead of waiting it out.
-  await page.clock.fastForward(1600);
-}
-
-/** The indices currently showing as empty blanks. */
-async function blankIndices(page: Page): Promise<number[]> {
-  const ids = await page
-    .locator('[data-blank="true"][data-filled="false"]')
-    .evaluateAll((nodes) =>
-      nodes.map((node) => node.getAttribute("data-testid")!),
-    );
-  return ids.map((id) => Number(id.replace("tile-", ""))).sort((a, b) => a - b);
-}
-
-/** A letter that is guaranteed to be wrong for this word. */
-function wrongLetterFor(word: string): string {
-  const letter = [...ALPHABET].find((candidate) => !word.includes(candidate));
-  if (!letter) throw new Error(`no wrong letter available for "${word}"`);
-  return letter;
-}
-
-function livesLeft(page: Page) {
-  return page.getByTestId("lives").getAttribute("data-lives");
-}
+import {
+  IPAD,
+  PHONE,
+  blankIndices,
+  currentWord,
+  cursorAt,
+  expectInViewport,
+  expectNoScroll,
+  finishSpeaking,
+  livesLeft,
+  onlyOn,
+  playRound,
+  playRoundWithMistakes,
+  solveWord,
+  spoken,
+  start,
+  stubSpeech,
+  wrongLetterFor,
+} from "./helpers";
 
 test("landing shows four difficulties and starts the game immediately", async ({
   page,
@@ -211,30 +151,13 @@ test("different seeds sample different words from the list", async ({
   await page.emulateMedia({ reducedMotion: "reduce" });
   const samples = new Set<string>();
   for (const seed of [1, 2, 3, 4, 5]) {
-    await start(page, "easy", seed);
+    await start(page, "easy", { seed });
     const words = await playRound(page, "easy");
     samples.add([...words].sort().join(","));
   }
   // Easy has 28 words and plays 15, so the chosen set varies, not just the order.
   expect(samples.size).toBeGreaterThan(1);
 });
-
-/** Play a round, spending a few hints and wrong letters on the first word only. */
-async function playRoundWithMistakes(page: Page, wrong: number, hints: number) {
-  const word = await currentWord(page);
-  const absent = [...ALPHABET].filter((letter) => !word.includes(letter));
-  // Wrong letters first: a hint could otherwise grey out the key being tapped.
-  for (const letter of absent.slice(0, wrong)) {
-    await page.getByTestId(`key-${letter}`).click();
-  }
-  for (let i = 0; i < hints; i++) await page.getByTestId("btn-hint").click();
-  await solveWord(page);
-  await page.getByTestId("btn-next").click();
-  for (let i = 1; i < ROUND_SIZE; i++) {
-    await solveWord(page);
-    await page.getByTestId("btn-next").click();
-  }
-}
 
 test("a perfect round earns 3 stars and 100% and the table shows the counts", async ({
   page,
@@ -271,7 +194,7 @@ test("spending every hint and all but one life on a word scores just 1 point for
   page,
 }) => {
   await start(page, "easy");
-  await playRoundWithMistakes(page, 4, 3);
+  await playRoundWithMistakes(page, 1);
 
   const panel = page.getByTestId("score-panel");
   // 14 perfect words (8 each) plus one scraped through (1).
@@ -299,15 +222,17 @@ test("spending every hint and all but one life on a word scores just 1 point for
 test("a lost round shows no score", async ({ page }) => {
   await start(page, "expert");
   const word = await currentWord(page);
-  const absent = [...ALPHABET].filter((letter) => !word.includes(letter));
-  await page.getByTestId(`key-${absent[0]}`).click();
+  await page.getByTestId(`key-${wrongLetterFor(word)}`).click();
   await expect(page.getByTestId("overlay-fail")).toBeVisible();
   await expect(page.getByTestId("score-panel")).toHaveCount(0);
 });
 
 test("the score sits below the trophy in portrait and to its right in landscape", async ({
   page,
-}) => {
+}, testInfo) => {
+  // Sets its own viewports, so one project is enough.
+  onlyOn(testInfo, IPAD);
+  await page.setViewportSize({ width: 412, height: 915 });
   await start(page, "easy");
   await playRound(page, "easy");
   const panel = page.getByTestId("score-panel");
@@ -331,10 +256,10 @@ test("the score sits below the trophy in portrait and to its right in landscape"
 });
 
 test("the same seed replays the same word order", async ({ page }) => {
-  await start(page, "hard", 7);
+  await start(page, "hard", { seed: 7 });
   const first = await playRound(page, "hard");
 
-  await start(page, "hard", 7);
+  await start(page, "hard", { seed: 7 });
   const second = await playRound(page, "hard");
 
   expect(second).toEqual(first);
@@ -347,7 +272,7 @@ test("word order is shuffled between rounds", async ({ page }) => {
   const orders: string[][] = [];
 
   for (const seed of [11, 22, 33]) {
-    await start(page, "expert", seed);
+    await start(page, "expert", { seed });
     const words: string[] = [];
     for (let i = 0; i < alphabetical.length; i++) {
       words.push(await currentWord(page));
@@ -484,52 +409,44 @@ test("every word in the set has a pictogram file", () => {
   expect(files).toContain("bee.png");
 });
 
-test.describe("tablet layout", () => {
+test("the keyboard scales up and the board still fits on screen", async ({
+  page,
+}, testInfo) => {
   // iPad landscape: the keys must be big enough to hit accurately one-handed.
-  test.use({ viewport: { width: 1024, height: 768 } });
+  onlyOn(testInfo, IPAD);
+  await start(page, "easy");
 
-  test("the keyboard scales up and the board still fits on screen", async ({
-    page,
-  }) => {
-    await start(page, "easy");
+  const key = await page.getByTestId("key-q").boundingBox();
+  expect(key!.height).toBeGreaterThanOrEqual(80);
+  expect(key!.width).toBeGreaterThanOrEqual(80);
 
-    const key = await page.getByTestId("key-q").boundingBox();
-    expect(key!.height).toBeGreaterThanOrEqual(80);
-    expect(key!.width).toBeGreaterThanOrEqual(80);
-
-    // Nothing may be pushed off screen: the whole board has to be reachable
-    // without scrolling, in either direction.
-    const overflow = await page.evaluate(() => ({
-      vertical: document.documentElement.scrollHeight > window.innerHeight,
-      horizontal: document.documentElement.scrollWidth > window.innerWidth,
-    }));
-    expect(overflow).toEqual({ vertical: false, horizontal: false });
-
-    await expect(page.getByTestId("word-image")).toBeInViewport();
-    await expect(page.getByTestId("word")).toBeInViewport();
-    await expect(page.getByTestId("key-m")).toBeInViewport();
-  });
-
-  test("the longest word still fits on one line", async ({ page }) => {
-    await start(page, "expert");
-    // Walk to xylophone, the longest word in the set.
-    while ((await currentWord(page)) !== "xylophone") {
-      await solveWord(page);
-      await page.getByTestId("btn-next").click();
-    }
-
-    const tiles = page.locator('[data-testid^="tile-"]');
-    await expect(tiles).toHaveCount(9);
-
-    const boxes = await tiles.evaluateAll((nodes) =>
-      nodes.map((node) => node.getBoundingClientRect().top),
-    );
-    // All tiles share a top edge, so the row has not wrapped.
-    expect(new Set(boxes).size).toBe(1);
-  });
+  // The whole board has to be reachable without scrolling, in either direction.
+  await expectNoScroll(page);
+  await expectInViewport(page, ["word-image", "word", "key-q", "key-m"]);
 });
 
-test("a phone in landscape keeps the compact keyboard", async ({ page }) => {
+test("the longest word still fits on one line", async ({ page }) => {
+  await start(page, "expert");
+  // Walk to xylophone, the longest word in the set.
+  while ((await currentWord(page)) !== "xylophone") {
+    await solveWord(page);
+    await page.getByTestId("btn-next").click();
+  }
+
+  const tiles = page.locator('[data-testid^="tile-"]');
+  await expect(tiles).toHaveCount(9);
+
+  const boxes = await tiles.evaluateAll((nodes) =>
+    nodes.map((node) => node.getBoundingClientRect().top),
+  );
+  // All tiles share a top edge, so the row has not wrapped.
+  expect(new Set(boxes).size).toBe(1);
+});
+
+test("a phone in landscape keeps the compact keyboard", async ({
+  page,
+}, testInfo) => {
+  onlyOn(testInfo, PHONE);
   // Wide but very short: enlarging here would push the picture off screen.
   await page.setViewportSize({ width: 844, height: 390 });
   await start(page, "easy");
@@ -643,61 +560,7 @@ test("the lightbulb greys out half the live keys, three times, then stops", asyn
 test("the speaker says the needed letter in Karen's voice, slowly, and shows it is talking", async ({
   page,
 }) => {
-  // Headless browsers have no real voices, so stand in a speech engine that
-  // records what it was asked to say and finishes when the test tells it to.
-  await page.addInitScript(() => {
-    type Spoken = { text: string; voice?: string; rate: number; pitch: number };
-    const w = window as unknown as {
-      spoken: Spoken[];
-      finishSpeaking: () => void;
-    };
-    w.spoken = [];
-    let current: SpeechSynthesisUtterance | null = null;
-    const voices = [
-      { name: "Samantha", lang: "en-US" },
-      { name: "Karen", lang: "en-AU" },
-    ];
-    // The real utterance only accepts real voices, so stand that in too.
-    class FakeUtterance {
-      text: string;
-      voice: { name: string } | null = null;
-      lang = "";
-      rate = 1;
-      pitch = 1;
-      onend: ((event: Event) => void) | null = null;
-      onerror: ((event: Event) => void) | null = null;
-      constructor(text: string) {
-        this.text = text;
-      }
-    }
-    Object.defineProperty(window, "SpeechSynthesisUtterance", {
-      configurable: true,
-      value: FakeUtterance,
-    });
-    Object.defineProperty(window, "speechSynthesis", {
-      configurable: true,
-      value: {
-        getVoices: () => voices,
-        cancel: () => {
-          current = null;
-        },
-        speak: (utterance: SpeechSynthesisUtterance) => {
-          current = utterance;
-          w.spoken.push({
-            text: utterance.text,
-            voice: utterance.voice?.name,
-            rate: utterance.rate,
-            pitch: utterance.pitch,
-          });
-        },
-      },
-    });
-    w.finishSpeaking = () => {
-      current?.onend?.(new Event("end") as SpeechSynthesisEvent);
-      current = null;
-    };
-  });
-
+  await stubSpeech(page);
   await start(page, "easy");
   const word = await currentWord(page);
   const blank = (await blankIndices(page))[0];
@@ -707,11 +570,7 @@ test("the speaker says the needed letter in Karen's voice, slowly, and shows it 
   await expect(speaker).toHaveAttribute("data-speaking", "false");
   await speaker.click();
 
-  expect(
-    await page.evaluate(
-      () => (window as unknown as { spoken: unknown[] }).spoken,
-    ),
-  ).toEqual([
+  expect(await spoken(page)).toEqual([
     { text: word[blank].toLowerCase(), voice: "Karen", rate: 0.5, pitch: 1 },
   ]);
   await expect(speaker).toHaveAttribute("data-speaking", "true");
@@ -720,9 +579,7 @@ test("the speaker says the needed letter in Karen's voice, slowly, and shows it 
     "true",
   );
 
-  await page.evaluate(() =>
-    (window as unknown as { finishSpeaking: () => void }).finishSpeaking(),
-  );
+  await finishSpeaking(page);
   await expect(speaker).toHaveAttribute("data-speaking", "false");
   await expect(page.getByTestId(`tile-${blank}`)).toHaveAttribute(
     "data-speaking",

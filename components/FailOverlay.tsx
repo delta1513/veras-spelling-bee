@@ -23,22 +23,21 @@ export default function FailOverlay({
 
   return (
     <Overlay testId="overlay-fail" tint="rgba(214, 69, 69, 0.88)">
-      {/* Portrait: one column. Landscape: face and picture left, word and buttons right. */}
-      <div className="flex w-full max-w-4xl flex-col items-center gap-5 landscape:flex-row landscape:justify-center landscape:gap-10">
-        <div className="flex flex-col items-center gap-4 landscape:gap-3">
-          <SadFaceIcon className="animate-pop h-28 w-28 landscape:h-24 landscape:w-24 spacious:h-40 spacious:w-40" />
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src={`/pictograms/${word}.png`}
-            alt={word}
-            width={160}
-            height={160}
-            data-testid="fail-image"
-            className="h-32 w-32 rounded-2xl bg-white object-contain p-1 landscape:h-28 landscape:w-28 spacious:h-44 spacious:w-44"
-          />
-        </div>
+      {/* One column, always: the picture sits right above its word, as it does
+          in the game, so Vera can see the letters belong to the picture. */}
+      <div className="flex w-full max-w-4xl flex-col items-center gap-4 spacious:gap-5">
+        <SadFaceIcon className="animate-pop h-24 w-24 landscape:h-16 landscape:w-16 spacious:h-28 spacious:w-28" />
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={`/pictograms/${word}.png`}
+          alt={word}
+          width={160}
+          height={160}
+          data-testid="fail-image"
+          className="h-32 w-32 rounded-[2rem] border-[5px] border-[color:var(--color-honey)] bg-white object-contain p-1 landscape:h-24 landscape:w-24 spacious:h-44 spacious:w-44"
+        />
 
-        <div className="flex min-w-0 flex-1 flex-col items-center gap-6 landscape:gap-5">
+        <div className="flex w-full min-w-0 flex-col items-center gap-6 landscape:gap-4 spacious:gap-6">
           {/* Given and typed letters look like the normal tiles. The letters she
               still needed are blue with a thick border, so the eye goes there. */}
           <div

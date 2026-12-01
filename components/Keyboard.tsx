@@ -39,16 +39,17 @@ export default function Keyboard({
                   // Deliberately lighter than the word tiles (font-black): the
                   // keys are things to press, the word is the thing being
                   // built, and matching weights made the two read as one.
-                  "flex-1 rounded-lg font-medium uppercase shadow-sm active:translate-y-0.5",
+                  "flex-1 rounded-lg font-medium uppercase",
                   "min-h-12 max-w-11 text-xl",
                   // Landscape keeps the portrait key height — it is already
                   // well over double the phone size, and the extra vertical
                   // room is needed for the picture.
                   "roomy:min-h-20 roomy:max-w-20 roomy:rounded-xl roomy:text-4xl",
                   "spacious:max-w-24 spacious:rounded-2xl spacious:text-5xl",
+                  // Greyed keys are flat: no edge, no shadow, nothing to press.
                   isDisabled
-                    ? "bg-[#c9c2b8] text-[#8b8478]"
-                    : "bg-white text-[color:var(--color-ink)]",
+                    ? "border-b-0 bg-[#d6d0c6] text-[#9a9388]"
+                    : "pressable bg-white text-[color:var(--color-ink)]",
                 ].join(" ")}
               >
                 {letter}

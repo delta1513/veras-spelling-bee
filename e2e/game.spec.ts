@@ -409,7 +409,7 @@ test("pictograms are served from this host, never from ARASAAC", async ({
 }) => {
   const external: string[] = [];
   page.on("request", (request) => {
-    if (!request.url().startsWith("http://127.0.0.1:3100"))
+    if (!request.url().startsWith(`http://127.0.0.1:${process.env.PW_PORT ?? 3100}`))
       external.push(request.url());
   });
 

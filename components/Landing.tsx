@@ -20,8 +20,8 @@ export default function Landing({
   onStart: (difficulty: Difficulty) => void;
 }) {
   return (
-    <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col items-center gap-4 px-4 py-6 roomy:max-w-2xl roomy:gap-6">
-      <h1 className="text-center text-3xl font-black tracking-tight text-[color:var(--color-ink)] roomy:text-5xl">
+    <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col items-center gap-4 px-4 py-6 roomy:max-w-2xl roomy:gap-6 spacious:gap-3 spacious:py-3">
+      <h1 className="text-center text-3xl font-black tracking-tight text-[color:var(--color-ink)] roomy:text-5xl spacious:text-4xl">
         Vera&apos;s Spelling Bee
       </h1>
 
@@ -31,7 +31,7 @@ export default function Landing({
         alt="Bee"
         width={160}
         height={160}
-        className="h-36 w-36 object-contain drop-shadow-sm roomy:h-48 roomy:w-48"
+        className="h-36 w-36 object-contain drop-shadow-sm roomy:h-48 roomy:w-48 spacious:h-24 spacious:w-24"
         data-testid="landing-bee"
       />
 
@@ -45,7 +45,7 @@ export default function Landing({
               onClick={() => onStart(difficulty)}
               data-testid={`difficulty-${difficulty}`}
               aria-label={difficulty}
-              className={`flex min-h-20 items-center justify-center gap-2 rounded-3xl border-b-8 px-4 text-4xl shadow-md active:translate-y-1 active:border-b-4 roomy:min-h-28 roomy:gap-4 ${className}`}
+              className={`flex min-h-20 items-center justify-center gap-2 rounded-3xl border-b-8 px-4 text-4xl shadow-md active:translate-y-1 active:border-b-4 roomy:min-h-28 roomy:gap-4 spacious:min-h-[5.5rem] ${className}`}
             >
               {Array.from({ length: bees }, (_, i) => (
                 /* eslint-disable-next-line @next/next/no-img-element */

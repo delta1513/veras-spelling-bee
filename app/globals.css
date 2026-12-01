@@ -19,7 +19,11 @@
   --color-ink: #2b2118;
   --color-go: #35b14a;
   --color-stop: #d64545;
-  --font-sans: ui-rounded, "Nunito", "Segoe UI Rounded", system-ui, sans-serif;
+  --color-honey-light: #fff0c2;
+  --color-honey-edge: #d9a11e;
+  --color-edge: #e3d5bb;
+  --color-go-edge: #23893a;
+  --font-sans: var(--font-nunito), "Nunito", system-ui, sans-serif;
 }
 
 html,
@@ -28,7 +32,10 @@ body {
 }
 
 body {
-  background: var(--color-hive);
+  background-color: var(--color-hive);
+  /* Faint honeycomb: honey hexagon outlines at very low contrast. */
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='100' viewBox='0 0 56 100'%3E%3Cg fill='none' stroke='%23ffc83d' stroke-opacity='0.22' stroke-width='2'%3E%3Cpath d='M28 66L0 50L0 16L28 0L56 16L56 50L28 66Z'/%3E%3Cpath d='M28 100L0 84L0 50L28 34L56 50L56 84L28 100Z'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 56px 100px;
   color: var(--color-ink);
   font-family: var(--font-sans);
   /* Single-handed use: never let a mistaken swipe scroll or zoom the board. */
@@ -97,6 +104,36 @@ button {
   }
 }
 
+/* Empty slots breathe slowly so the eye is drawn to the gap. */
+@keyframes breathe {
+  0%,
+  100% {
+    background-color: #fff0c2;
+    border-color: #f2a20c;
+  }
+  50% {
+    background-color: #ffe49a;
+    border-color: #ffc83d;
+  }
+}
+
+.animate-breathe {
+  animation: breathe 2s ease-in-out infinite;
+}
+
+@layer components {
+/* Pressable: solid fill, darker bottom edge, squashes when pressed. */
+.pressable {
+  border-bottom: 6px solid var(--pressable-edge, var(--color-edge));
+  transition: transform 60ms, border-bottom-width 60ms;
+}
+
+.pressable:active:not(:disabled) {
+  transform: translateY(3px);
+  border-bottom-width: 3px;
+}
+}
+
 .animate-wave {
   animation: wave 0.75s ease-in-out infinite;
 }
@@ -122,7 +159,8 @@ button {
   .animate-shake,
   .animate-pop,
   .animate-wave,
-  .animate-talk {
+  .animate-talk,
+  .animate-breathe {
     animation: none;
   }
 }

@@ -1,5 +1,14 @@
 import type { Metadata, Viewport } from "next";
+import localFont from "next/font/local";
 import "./globals.css";
+
+// Self-hosted (no network at build time) so every device shows the same font.
+const nunito = localFont({
+  src: "./fonts/nunito-latin.woff2",
+  weight: "200 1000",
+  variable: "--font-nunito",
+  display: "swap",
+});
 
 export const metadata: Metadata = {
   title: "Vera's Spelling Bee",
@@ -20,7 +29,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
+    <html lang="en" className={nunito.variable}>
       <body className="min-h-dvh">{children}</body>
     </html>
   );

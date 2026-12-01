@@ -19,7 +19,7 @@ export default function RoundComplete({
 }) {
   const { bees, className } = LEVEL_STYLES[difficulty];
   return (
-    <Overlay testId="overlay-round-complete" tint="rgba(255, 200, 61, 0.97)">
+    <Overlay testId="overlay-round-complete" tint="rgba(255, 200, 61, 0.88)">
       {/* Landscape: trophy on the left, score on the right.
           Portrait: score drops below. Scrolls rather than clips on short screens. */}
       <div className="flex max-h-full w-full flex-col items-center gap-6 overflow-y-auto py-4 landscape:flex-row landscape:justify-center landscape:gap-12">

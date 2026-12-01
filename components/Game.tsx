@@ -220,7 +220,7 @@ export default function Game({
           data-testid="btn-home"
           aria-label="home"
           onClick={onHome}
-          className="flex h-12 w-12 items-center justify-center rounded-full bg-white shadow-sm active:translate-y-0.5 roomy:h-16 roomy:w-16"
+          className="flex h-12 w-12 items-center justify-center pressable rounded-full bg-white roomy:h-16 roomy:w-16"
         >
           <HomeIcon className="h-7 w-7 roomy:h-10 roomy:w-10" />
         </button>
@@ -267,9 +267,9 @@ export default function Game({
         {/* Pictograms have mixed backgrounds, so each sits on its own white card.
             Landscape keeps the picture a little smaller than portrait: there is
             plenty of width there but much less height to share with the keyboard. */}
-        {/* Picture stays centred; the hint sits in the free space on its right. */}
+        {/* Picture stays centred; the hint and speaker sit in the free space on
+            its left, where Vera's left thumb reaches most easily. */}
         <div className="grid w-full grid-cols-[1fr_auto_1fr] items-center">
-          <span />
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             key={word}
@@ -278,10 +278,10 @@ export default function Game({
             width={220}
             height={220}
             data-testid="word-image"
-            className="h-48 w-48 rounded-3xl bg-white object-contain p-2 shadow-sm roomy:h-60 roomy:w-60 spacious:h-44 spacious:w-44"
+            className="col-start-2 row-start-1 h-48 w-48 rounded-[2rem] border-[5px] border-[color:var(--color-honey)] bg-white object-contain p-2 shadow-[0_8px_20px_rgb(180_120_0/0.25)] roomy:h-60 roomy:w-60 spacious:h-44 spacious:w-44"
           />
           {/* Hint on top, speaker underneath: both in reach of one thumb. */}
-          <div className="flex flex-col items-center justify-center gap-3 roomy:gap-4">
+          <div className="col-start-1 row-start-1 flex flex-col items-end justify-center gap-3 pr-3 roomy:gap-4 roomy:pr-6">
             <button
               type="button"
               data-testid="btn-hint"
@@ -289,7 +289,7 @@ export default function Game({
               aria-label="hint"
               disabled={hintsLeft <= 0 || state.phase !== "playing"}
               onClick={handleHint}
-              className="flex h-24 w-16 flex-col items-center justify-center gap-1.5 rounded-full bg-white shadow-sm active:translate-y-0.5 disabled:opacity-60 roomy:h-36 roomy:w-24 spacious:h-28"
+              className="flex h-24 w-16 flex-col items-center justify-center gap-1.5 pressable rounded-full bg-white disabled:border-b-0 disabled:opacity-60 roomy:h-36 roomy:w-24 spacious:h-28"
             >
               <LightbulbIcon
                 lit={hintsLeft > 0}
@@ -315,7 +315,7 @@ export default function Game({
               aria-label="say letter"
               disabled={!canSpeak || state.phase !== "playing"}
               onClick={handleSpeak}
-              className={`flex h-20 w-16 items-center justify-center rounded-full bg-white shadow-sm active:translate-y-0.5 disabled:opacity-60 roomy:h-28 roomy:w-24 spacious:h-24 ${
+              className={`flex h-20 w-16 items-center justify-center pressable rounded-full bg-white disabled:border-b-0 disabled:opacity-60 roomy:h-28 roomy:w-24 spacious:h-24 ${
                 speaking
                   ? "animate-talk scale-110 ring-4 ring-[#4aa3df] transition-transform"
                   : "transition-transform"

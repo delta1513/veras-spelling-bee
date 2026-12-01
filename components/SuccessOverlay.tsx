@@ -11,7 +11,7 @@ export default function SuccessOverlay({
   onNext: () => void;
 }) {
   return (
-    <Overlay testId="overlay-success" tint="rgba(53, 177, 74, 0.96)">
+    <Overlay testId="overlay-success" tint="rgba(53, 177, 74, 0.88)">
       <CheckIcon className="animate-pop h-28 w-28" />
 
       {/* The picture and the finished word together: the reward is seeing them match. */}

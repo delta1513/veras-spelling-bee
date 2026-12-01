@@ -78,12 +78,12 @@ export default function WordDisplay({
                 width,
                 box,
                 hidden && speaking && index === cursor
-                  ? "animate-talk border-4 border-dashed border-[#4aa3df] bg-[#e6f3fc]"
+                  ? "animate-talk border-4 border-dashed border-[#4aa3df] bg-[#e6f3fc] shadow-[inset_0_3px_6px_rgb(74_163_223/0.3)]"
                   : hidden
-                    ? "border-4 border-dashed border-[color:var(--color-honey-deep)] bg-white"
+                    ? "animate-breathe border-4 border-dashed border-[color:var(--color-honey-deep)] bg-[color:var(--color-honey-light)] shadow-[inset_0_3px_6px_rgb(180_120_0/0.25)]"
                     : justFilled
-                      ? "animate-pop bg-[color:var(--color-go)] text-white"
-                      : "bg-white text-[color:var(--color-ink)] shadow-sm",
+                      ? "animate-pop border-b-[6px] border-[color:var(--color-go-edge)] bg-[color:var(--color-go)] text-white roomy:border-b-8"
+                      : "border-b-[6px] border-[color:var(--color-edge)] bg-white text-[color:var(--color-ink)] roomy:border-b-8",
               ].join(" ")}
             >
               {hidden ? "" : slot.letter}

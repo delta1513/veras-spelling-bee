@@ -11,7 +11,7 @@ export default function FailOverlay({
   onHome: () => void;
 }) {
   return (
-    <Overlay testId="overlay-fail" tint="rgba(214, 69, 69, 0.96)">
+    <Overlay testId="overlay-fail" tint="rgba(214, 69, 69, 0.88)">
       <SadFaceIcon className="animate-pop h-32 w-32" />
 
       <div className="flex items-center gap-6">

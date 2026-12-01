@@ -100,6 +100,29 @@ Add `?seed=<number>` to the URL to fix the word order. The tests use it.
 - `npm run test:e2e`: build, serve `out/`, and run the Playwright tests.
 - Do not deploy by hand. The Cloudflare GitHub app deploys the site each time a push reaches `main`.
 
+## Visual style
+
+The theme is a beehive. The page has a faint honeycomb background on cream (`--color-hive`). The palette tokens are in `app/globals.css`: honey (`--color-honey`, `--color-honey-deep`, `--color-honey-light`), ink, go (green), stop (red), and warm edge colours for the bottom edges.
+
+Anything Vera can press looks pressable. It has a solid fill and a darker bottom edge. The `.pressable` class in `globals.css` gives this. The button squashes down when she presses it. Anything that is not pressable, or is disabled, is flat: no bottom edge and no shadow. A greyed key must look flat.
+
+Tiles show the state of each letter by colour:
+
+- White: a letter the game gave.
+- Green: a letter Vera typed.
+- Honey well: a letter that is still needed. It is a light honey slot that breathes slowly.
+- Blue: the letter is being spoken.
+
+The picture sits on a white card with a thick honey frame, round corners, and a soft warm shadow. The white stays because the pictures have mixed backgrounds.
+
+The font is Nunito. It is self-hosted in `app/fonts/` and loaded with `next/font/local`, so it looks the same on every device and the build needs no network.
+
+Animations are short and never flash. They are off under `prefers-reduced-motion`. Add new animations to that block in `globals.css`.
+
+The controls Vera uses most sit on the left, because she uses her left hand. The hint and speaker buttons are left of the picture.
+
+Sounds come from the Web Audio API in `lib/sounds.ts`. There are no audio files.
+
 ## Pictures
 
 The picture is the full meaning of the word for Vera. Each picture must show one clear object that Vera can name at a glance. It must not contain text. The pictures come from ARASAAC. The license is Creative Commons BY-NC-SA. Keep the credit to ARASAAC in `README.md`.

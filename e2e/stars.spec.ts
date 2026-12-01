@@ -10,6 +10,8 @@ test.beforeEach(async ({ page }) => {
 });
 
 async function startEasy(page: Page) {
+  // Each finished word pauses 1.5s; a fake clock lets solveWord skip that wait.
+  await page.clock.install();
   await page.goto("/?seed=1");
   await page.getByTestId("difficulty-easy").click();
   await expect(page.getByTestId("word-image")).toBeVisible();
@@ -26,6 +28,8 @@ async function solveWord(page: Page) {
   for (const index of indices) {
     await page.getByTestId(`key-${word[index]}`).click();
   }
+  // Skip the end-of-word pause (CELEBRATE_MS) instead of waiting it out.
+  await page.clock.fastForward(1600);
 }
 
 /** Play a round; the first `messy` words each burn 4 wrong letters and 3 hints (7 points lost). */

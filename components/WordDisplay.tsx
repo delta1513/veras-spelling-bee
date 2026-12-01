@@ -32,6 +32,7 @@ export default function WordDisplay({
   shake,
   speaking = false,
   flying,
+  celebrating = false,
 }: {
   slots: Slot[];
   shake: boolean;
@@ -39,7 +40,14 @@ export default function WordDisplay({
   speaking?: boolean;
   /** Tiles whose letter is still flying in from the key; they stay blank-looking. */
   flying?: ReadonlySet<number>;
+  /** The word is finished: once the last letter lands, the tiles ripple green. */
+  celebrating?: boolean;
 }) {
+  // Wait for the last letter to land before the ripple starts.
+  const rippling = celebrating && (flying?.size ?? 0) === 0;
+  // The whole ripple has to fit in the ~750ms left after the flight.
+  const stagger =
+    slots.length > 1 ? Math.min(90, Math.floor(750 / (slots.length - 1))) : 0;
   const cursor = cursorIndex(slots);
   const { width, box } = tileSize(slots.length);
 
@@ -73,6 +81,7 @@ export default function WordDisplay({
           // already "filled" as far as the game and data-filled are concerned.
           const inFlight = justFilled && !!flying?.has(index);
           const wellLook = hidden || inFlight;
+          const ripple = rippling && !wellLook;
           return (
             <div
               key={index}
@@ -80,6 +89,16 @@ export default function WordDisplay({
               data-blank={slot.blank ? "true" : "false"}
               data-filled={hidden ? "false" : "true"}
               data-speaking={speaking && index === cursor ? "true" : "false"}
+              style={
+                ripple
+                  ? ({
+                      animationDelay: `${index * stagger}ms`,
+                      "--ripple-from": justFilled ? "#35b14a" : "#ffffff",
+                      "--ripple-text": justFilled ? "#ffffff" : "#2b2118",
+                      "--ripple-edge": justFilled ? "#23893a" : "#e3d5bb",
+                    } as React.CSSProperties)
+                  : undefined
+              }
               className={[
                 "flex items-center justify-center rounded-xl font-black uppercase",
                 width,
@@ -88,6 +107,8 @@ export default function WordDisplay({
                   ? "animate-talk border-4 border-dashed border-[#4aa3df] bg-[#e6f3fc] shadow-[inset_0_3px_6px_rgb(74_163_223/0.3)]"
                   : wellLook
                     ? "animate-breathe border-4 border-dashed border-[color:var(--color-honey-deep)] bg-[color:var(--color-honey-light)] shadow-[inset_0_3px_6px_rgb(180_120_0/0.25)]"
+                    : ripple
+                      ? "animate-ripple border-b-[6px] border-[color:var(--color-go-edge)] bg-[color:var(--color-go)] text-white roomy:border-b-8"
                     : justFilled
                       ? "animate-pop border-b-[6px] border-[color:var(--color-go-edge)] bg-[color:var(--color-go)] text-white roomy:border-b-8"
                       : "border-b-[6px] border-[color:var(--color-edge)] bg-white text-[color:var(--color-ink)] roomy:border-b-8",

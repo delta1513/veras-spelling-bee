@@ -17,6 +17,8 @@ const ALPHABET = "abcdefghijklmnopqrstuvwxyz";
  * which one came up.
  */
 async function start(page: Page, difficulty: Difficulty, seed = 1) {
+  // Each finished word pauses 1.5s; a fake clock lets solveWord skip that wait.
+  await page.clock.install();
   await page.goto(`/?seed=${seed}`);
   await page.getByTestId(`difficulty-${difficulty}`).click();
   await expect(page.getByTestId("word-image")).toBeVisible();
@@ -61,6 +63,8 @@ async function solveWord(page: Page) {
   for (const index of await blankIndices(page)) {
     await page.getByTestId(`key-${word[index]}`).click();
   }
+  // Skip the end-of-word pause (CELEBRATE_MS) instead of waiting it out.
+  await page.clock.fastForward(1600);
 }
 
 /** The indices currently showing as empty blanks. */
@@ -202,6 +206,9 @@ test("playing every word correctly wins the round", async ({ page }) => {
 test("different seeds sample different words from the list", async ({
   page,
 }) => {
+  // Five whole rounds: reduced motion skips the overlay animations so the
+  // next button is there at once (the end-of-word pause is skipped by the clock).
+  await page.emulateMedia({ reducedMotion: "reduce" });
   const samples = new Set<string>();
   for (const seed of [1, 2, 3, 4, 5]) {
     await start(page, "easy", seed);

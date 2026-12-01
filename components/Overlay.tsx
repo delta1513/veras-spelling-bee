@@ -18,10 +18,16 @@ export default function Overlay({
       role="dialog"
       aria-modal="true"
       data-testid={testId}
-      className="fixed inset-0 z-10 flex flex-col items-center justify-center gap-6 px-6"
+      className="animate-overlay-fade fixed inset-0 z-10 flex flex-col items-center justify-center px-6"
       style={{ background: tint }}
     >
-      {children}
+      {/* The tint only fades; the content grows in, so the screen edges never show. */}
+      <div
+        data-overlay-content
+        className="animate-overlay-grow flex max-h-full w-full flex-col items-center justify-center gap-6"
+      >
+        {children}
+      </div>
     </div>
   );
 }

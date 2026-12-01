@@ -408,6 +408,117 @@ button {
   }
 }
 
+/* Overlays: tint fades in, content grows in. */
+@keyframes overlay-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes overlay-grow {
+  from {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.animate-overlay-fade {
+  animation: overlay-fade 0.3s ease-out both;
+}
+
+.animate-overlay-grow {
+  animation: overlay-grow 0.3s ease-out both;
+}
+
+/* End of a word: a tile turns green with one small bounce. */
+@keyframes ripple {
+  0% {
+    background-color: var(--ripple-from);
+    color: var(--ripple-text);
+    border-bottom-color: var(--ripple-edge, #e3d5bb);
+    transform: scale(1);
+  }
+  45% {
+    background-color: #35b14a;
+    color: #ffffff;
+    border-bottom-color: #23893a;
+    transform: scale(1.18);
+  }
+  100% {
+    background-color: #35b14a;
+    color: #ffffff;
+    border-bottom-color: #23893a;
+    transform: scale(1);
+  }
+}
+
+.animate-ripple {
+  animation: ripple 0.35s ease-out both;
+}
+
+/* Success overlay: letters bounce in one at a time, then the button appears. */
+@keyframes letter-bounce {
+  0% {
+    opacity: 0;
+    transform: translateY(0.6em) scale(0.6);
+  }
+  55% {
+    opacity: 1;
+    transform: translateY(-0.2em) scale(1.2);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-letter-bounce {
+  display: inline-block;
+  animation: letter-bounce 0.35s ease-out both;
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+    transform: scale(0.7);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.animate-appear {
+  animation: appear 0.25s ease-out both;
+}
+
+/* Fail overlay: a missed letter is revealed with one pop. */
+@keyframes reveal {
+  0% {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(1.18);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.animate-reveal {
+  animation: reveal 0.4s ease-out both;
+}
+
 .animate-star-pop {
   animation: star-pop 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
 }
@@ -417,6 +528,12 @@ button {
   .animate-shake,
   .animate-pop,
   .animate-star-pop,
+  .animate-overlay-fade,
+  .animate-overlay-grow,
+  .animate-ripple,
+  .animate-letter-bounce,
+  .animate-appear,
+  .animate-reveal,
   .animate-wave,
   .animate-talk,
   .animate-breathe,

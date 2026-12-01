@@ -2,6 +2,8 @@ import { expect, test, type Page } from "@playwright/test";
 import { roundLength } from "../lib/words";
 
 async function startEasy(page: Page) {
+  // Each finished word pauses 1.5s; a fake clock lets solveWord skip that wait.
+  await page.clock.install();
   await page.goto("/?seed=1");
   await page.getByTestId("difficulty-easy").click();
   await expect(page.getByTestId("word-image")).toBeVisible();
@@ -18,6 +20,8 @@ async function solveWord(page: Page) {
   for (const index of indices) {
     await page.getByTestId(`key-${word[index]}`).click();
   }
+  // Skip the end-of-word pause (CELEBRATE_MS) instead of waiting it out.
+  await page.clock.fastForward(1600);
 }
 
 test("the trail has one cell per word and the bee moves on after a word", async ({

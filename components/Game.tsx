@@ -2,7 +2,13 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { flyLetter } from "@/lib/flyLetter";
-import { playCorrect, playSparkle, playWrong, unlockAudio } from "@/lib/sounds";
+import {
+  playCorrect,
+  playSparkle,
+  playWomp,
+  playWrong,
+  unlockAudio,
+} from "@/lib/sounds";
 import { useSpeakLetter } from "@/lib/speech";
 import type { Difficulty, Slot } from "@/lib/types";
 import {
@@ -24,7 +30,23 @@ import { HeartIcon, HomeIcon, LightbulbIcon, SpeakerIcon } from "./icons";
 const MAX_HINTS = 3;
 const ALPHABET = "abcdefghijklmnopqrstuvwxyz";
 
-type Phase = "playing" | "wordComplete" | "roundComplete" | "gameOver";
+/**
+ * "celebrating" is the pause after the last letter, while the finished word
+ * ripples green. "failing" is the pause after the last life, while the red key
+ * and the breaking heart stay on screen. Both hand over to an overlay.
+ */
+type Phase =
+  | "playing"
+  | "celebrating"
+  | "wordComplete"
+  | "roundComplete"
+  | "failing"
+  | "gameOver";
+
+/** From the last tap to the success overlay: lets her see the finished word. */
+export const CELEBRATE_MS = 1500;
+/** From the fatal wrong tap to the fail overlay. */
+export const FAIL_DELAY_MS = 900;
 
 interface State {
   /** This round's words, in the order they will be played. */
@@ -101,6 +123,29 @@ export default function Game({
     return () => window.removeEventListener("pointerdown", unlock);
   }, []);
 
+  // Each pause hands over to its overlay after a fixed time. Leaving the phase
+  // (restart, home, unmount) clears the timer.
+  useEffect(() => {
+    if (state.phase !== "celebrating" && state.phase !== "failing") return;
+    const celebrating = state.phase === "celebrating";
+    const timer = window.setTimeout(
+      () => {
+        setState((previous) =>
+          previous.phase === state.phase
+            ? { ...previous, phase: celebrating ? "wordComplete" : "gameOver" }
+            : previous,
+        );
+      },
+      celebrating ? CELEBRATE_MS : FAIL_DELAY_MS,
+    );
+    return () => window.clearTimeout(timer);
+  }, [state.phase]);
+
+  // The sad trombone plays as the fail overlay appears.
+  useEffect(() => {
+    if (state.phase === "gameOver") playWomp();
+  }, [state.phase]);
+
   const word = state.words[state.wordIndex];
   const greyedKeys = useMemo(
     () => new Set([...state.wrongLetters, ...state.hintedLetters]),
@@ -146,7 +191,7 @@ export default function Game({
           return {
             ...previous,
             slots,
-            phase: "wordComplete",
+            phase: "celebrating",
             wordsDone: previous.wordsDone + 1,
             score:
               previous.score + previous.lives + MAX_HINTS - previous.hintsUsed,
@@ -161,7 +206,7 @@ export default function Game({
           wrongLetters: [...previous.wrongLetters, letter],
           lives,
           totalWrong: previous.totalWrong + 1,
-          phase: lives <= 0 ? "gameOver" : "playing",
+          phase: lives <= 0 ? "failing" : "playing",
         };
       });
 
@@ -369,7 +414,8 @@ export default function Game({
 
         <WordDisplay
           slots={state.slots}
-          shake={shake && state.phase === "playing"}
+          shake={shake && (state.phase === "playing" || state.phase === "failing")}
+          celebrating={state.phase === "celebrating"}
           speaking={speaking}
           flying={flying}
         />
@@ -386,7 +432,7 @@ export default function Game({
         <SuccessOverlay word={word} onNext={handleNext} />
       )}
       {state.phase === "gameOver" && (
-        <FailOverlay onRestart={handleRestart} onHome={onHome} />
+        <FailOverlay word={word} slots={state.slots} onRestart={handleRestart} onHome={onHome} />
       )}
       {state.phase === "roundComplete" && (
         <RoundComplete

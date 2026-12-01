@@ -5,16 +5,83 @@
  * ourselves means the player sees the same picture everywhere, every time.
  */
 
-type IconProps = { className?: string };
+import type { CSSProperties } from "react";
 
-export function HeartIcon({ full, className }: IconProps & { full: boolean }) {
+type IconProps = { className?: string; style?: CSSProperties };
+
+const HEART_PATH =
+  "M12 21s-7.5-4.7-9.4-9A5.3 5.3 0 0 1 12 6.6 5.3 5.3 0 0 1 21.4 12c-1.9 4.3-9.4 9-9.4 9Z";
+
+export function HeartIcon({
+  full,
+  breaking = false,
+  className,
+}: IconProps & { full: boolean; breaking?: boolean }) {
+  if (breaking) {
+    // The heart that was just lost: an empty heart shows through while two
+    // halves crack apart, tip away from each other and fall.
+    return (
+      <svg viewBox="0 0 24 24" className={className} aria-hidden="true">
+        <defs>
+          <clipPath id="heart-left">
+            <path d="M0 0H12.6L11 6L13 10L11.4 14L12.6 24H0Z" />
+          </clipPath>
+          <clipPath id="heart-right">
+            <path d="M24 0H12.6L11 6L13 10L11.4 14L12.6 24H24Z" />
+          </clipPath>
+        </defs>
+        <path
+          d={HEART_PATH}
+          fill="#ffffff"
+          stroke="#c9c2b8"
+          strokeWidth="1.6"
+          strokeLinejoin="round"
+        />
+        {(["left", "right"] as const).map((side) => (
+          <g
+            key={side}
+            clipPath={`url(#heart-${side})`}
+            className={`animate-heart-${side}`}
+          >
+            <path
+              d={HEART_PATH}
+              fill="#e0393e"
+              stroke="#9c1f23"
+              strokeWidth="1.6"
+              strokeLinejoin="round"
+            />
+          </g>
+        ))}
+      </svg>
+    );
+  }
   return (
     <svg viewBox="0 0 24 24" className={className} aria-hidden="true">
       <path
-        d="M12 21s-7.5-4.7-9.4-9A5.3 5.3 0 0 1 12 6.6 5.3 5.3 0 0 1 21.4 12c-1.9 4.3-9.4 9-9.4 9Z"
+        d={HEART_PATH}
         fill={full ? "#e0393e" : "#ffffff"}
         stroke={full ? "#9c1f23" : "#c9c2b8"}
         strokeWidth="1.6"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+/** A small four-pointed glint, used for the sparkle on a key the hint greys out. */
+export function SparkleIcon({ className, style }: IconProps) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      className={className}
+      style={style}
+      aria-hidden="true"
+    >
+      <path
+        d="M12 1 14.6 9.4 23 12 14.6 14.6 12 23 9.4 14.6 1 12 9.4 9.4Z"
+        fill="#ffc83d"
+        stroke="#f2a20c"
+        strokeWidth="1.2"
         strokeLinejoin="round"
       />
     </svg>

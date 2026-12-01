@@ -1,6 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { flyLetter } from "@/lib/flyLetter";
+import { playCorrect, playSparkle, playWrong, unlockAudio } from "@/lib/sounds";
 import { useSpeakLetter } from "@/lib/speech";
 import type { Difficulty, Slot } from "@/lib/types";
 import {
@@ -11,7 +13,7 @@ import {
   roundWords,
 } from "@/lib/words";
 import FailOverlay from "./FailOverlay";
-import Keyboard from "./Keyboard";
+import Keyboard, { type PressResult } from "./Keyboard";
 import RoundComplete from "./RoundComplete";
 import SuccessOverlay from "./SuccessOverlay";
 import WordDisplay from "./WordDisplay";
@@ -31,6 +33,8 @@ interface State {
   wrongLetters: string[];
   /** Keys the lightbulb has greyed out for this word. */
   hintedLetters: string[];
+  /** The keys the latest hint greyed, in the order they fade out. */
+  hintBatch: string[];
   hintsUsed: number;
   lives: number;
   phase: Phase;
@@ -63,6 +67,7 @@ function startRound(difficulty: Difficulty): State {
     slots: buildSlots(words[0], difficulty),
     wrongLetters: [],
     hintedLetters: [],
+    hintBatch: [],
     hintsUsed: 0,
     lives: config.lives,
     phase: "playing",
@@ -83,6 +88,17 @@ export default function Game({
   const config = DIFFICULTIES[difficulty];
   const [state, setState] = useState<State>(() => startRound(difficulty));
   const [shake, setShake] = useState(false);
+  // Tiles whose letter is still flying in from its key.
+  const [flying, setFlying] = useState<ReadonlySet<number>>(new Set());
+  // The heart that was just lost, while it cracks and falls.
+  const [breakingHeart, setBreakingHeart] = useState<number | null>(null);
+
+  // iOS only lets audio start from inside a touch, so wake it on the first one.
+  useEffect(() => {
+    const unlock = () => unlockAudio();
+    window.addEventListener("pointerdown", unlock, { passive: true });
+    return () => window.removeEventListener("pointerdown", unlock);
+  }, []);
 
   const word = state.words[state.wordIndex];
   const greyedKeys = useMemo(
@@ -102,12 +118,16 @@ export default function Game({
   }, [state.phase, neededLetter, speak]);
 
   const handlePress = useCallback(
-    (letter: string) => {
+    (letter: string, keyRect: DOMRect): PressResult => {
       const current = cursorIndex(state.slots);
-      const wrong =
+      const live =
         state.phase === "playing" &&
         current !== -1 &&
-        state.slots[current].letter !== letter;
+        !greyedKeys.has(letter);
+      const wrong = live && state.slots[current].letter !== letter;
+      const right = live && !wrong;
+      const step = state.slots.filter((slot) => slot.blank && slot.filled)
+        .length;
 
       setState((previous) => {
         if (previous.phase !== "playing") return previous;
@@ -147,12 +167,46 @@ export default function Game({
       if (wrong) {
         setShake(true);
         window.setTimeout(() => setShake(false), 350);
+        setBreakingHeart(state.lives - 1);
+        window.setTimeout(() => setBreakingHeart(null), 650);
+        playWrong();
+        return "wrong";
       }
+
+      if (right) {
+        playCorrect(step);
+        const tile = document.querySelector<HTMLElement>(
+          `[data-testid="tile-${current}"]`,
+        );
+        if (tile) {
+          const landed = () =>
+            setFlying((previous) => {
+              const next = new Set(previous);
+              next.delete(current);
+              return next;
+            });
+          const started = flyLetter(
+            letter,
+            keyRect,
+            tile.getBoundingClientRect(),
+            window.getComputedStyle(tile),
+            landed,
+          );
+          if (started) {
+            setFlying((previous) => new Set(previous).add(current));
+          }
+        }
+        return "right";
+      }
+      return undefined;
     },
-    [state],
+    [state, greyedKeys],
   );
 
   const handleHint = useCallback(() => {
+    if (state.phase === "playing" && state.hintsUsed < MAX_HINTS) {
+      playSparkle();
+    }
     setState((previous) => {
       if (previous.phase !== "playing" || previous.hintsUsed >= MAX_HINTS) {
         return previous;
@@ -181,11 +235,12 @@ export default function Game({
       return {
         ...previous,
         hintedLetters: [...previous.hintedLetters, ...greyed],
+        hintBatch: greyed,
         hintsUsed: previous.hintsUsed + 1,
         totalHints: previous.totalHints + 1,
       };
     });
-  }, []);
+  }, [state.phase, state.hintsUsed]);
 
   const handleNext = useCallback(() => {
     setState((previous) => {
@@ -199,6 +254,7 @@ export default function Game({
         slots: buildSlots(previous.words[nextIndex], difficulty),
         wrongLetters: [],
         hintedLetters: [],
+        hintBatch: [],
         hintsUsed: 0,
         // Easy and medium hand back a full set of lives for every new word;
         // hard and expert spend one pool across the whole round.
@@ -234,6 +290,7 @@ export default function Game({
             <HeartIcon
               key={index}
               full={index < state.lives}
+              breaking={index === breakingHeart}
               className="h-8 w-8 roomy:h-11 roomy:w-11"
             />
           ))}
@@ -333,6 +390,7 @@ export default function Game({
           slots={state.slots}
           shake={shake && state.phase === "playing"}
           speaking={speaking}
+          flying={flying}
         />
       </div>
 
@@ -340,6 +398,7 @@ export default function Game({
         disabled={greyedKeys}
         onPress={handlePress}
         locked={state.phase !== "playing"}
+        hintBatch={state.hintBatch}
       />
 
       {state.phase === "wordComplete" && (

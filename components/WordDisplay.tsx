@@ -31,11 +31,14 @@ export default function WordDisplay({
   slots,
   shake,
   speaking = false,
+  flying,
 }: {
   slots: Slot[];
   shake: boolean;
   /** The letter for the arrowed tile is being read aloud. */
   speaking?: boolean;
+  /** Tiles whose letter is still flying in from the key; they stay blank-looking. */
+  flying?: ReadonlySet<number>;
 }) {
   const cursor = cursorIndex(slots);
   const { width, box } = tileSize(slots.length);
@@ -66,6 +69,10 @@ export default function WordDisplay({
         {slots.map((slot, index) => {
           const hidden = slot.blank && !slot.filled;
           const justFilled = slot.blank && slot.filled;
+          // While the letter flies in, the tile keeps its empty look; it is
+          // already "filled" as far as the game and data-filled are concerned.
+          const inFlight = justFilled && !!flying?.has(index);
+          const wellLook = hidden || inFlight;
           return (
             <div
               key={index}
@@ -77,16 +84,16 @@ export default function WordDisplay({
                 "flex items-center justify-center rounded-xl font-black uppercase",
                 width,
                 box,
-                hidden && speaking && index === cursor
+                wellLook && speaking && index === cursor
                   ? "animate-talk border-4 border-dashed border-[#4aa3df] bg-[#e6f3fc] shadow-[inset_0_3px_6px_rgb(74_163_223/0.3)]"
-                  : hidden
+                  : wellLook
                     ? "animate-breathe border-4 border-dashed border-[color:var(--color-honey-deep)] bg-[color:var(--color-honey-light)] shadow-[inset_0_3px_6px_rgb(180_120_0/0.25)]"
                     : justFilled
                       ? "animate-pop border-b-[6px] border-[color:var(--color-go-edge)] bg-[color:var(--color-go)] text-white roomy:border-b-8"
                       : "border-b-[6px] border-[color:var(--color-edge)] bg-white text-[color:var(--color-ink)] roomy:border-b-8",
               ].join(" ")}
             >
-              {hidden ? "" : slot.letter}
+              {wellLook ? "" : slot.letter}
             </div>
           );
         })}

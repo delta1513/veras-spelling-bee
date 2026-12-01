@@ -154,13 +154,167 @@ button {
   animation: pop 0.28s ease-out;
 }
 
+/* Correct key: a short green flash, then back to white. */
+@keyframes key-right {
+  0% {
+    background-color: #35b14a;
+    color: #ffffff;
+    border-bottom-color: #23893a;
+  }
+  60% {
+    background-color: #35b14a;
+    color: #ffffff;
+    border-bottom-color: #23893a;
+  }
+  100% {
+    background-color: #ffffff;
+    color: #2b2118;
+    border-bottom-color: #e3d5bb;
+  }
+}
+
+/* Wrong key: red with one quick shake, settling into the flat grey look. */
+@keyframes key-wrong {
+  0% {
+    background-color: #d64545;
+    color: #ffffff;
+    transform: translateX(0);
+  }
+  15% {
+    transform: translateX(-7px);
+  }
+  35% {
+    transform: translateX(6px);
+  }
+  55% {
+    background-color: #d64545;
+    color: #ffffff;
+    transform: translateX(-4px);
+  }
+  75% {
+    transform: translateX(2px);
+  }
+  100% {
+    background-color: #d6d0c6;
+    color: #9a9388;
+    transform: translateX(0);
+  }
+}
+
+/* Hinted key: stays looking live for its turn, then fades to flat grey. */
+@keyframes key-fade {
+  0% {
+    background-color: #ffffff;
+    color: #2b2118;
+    border-bottom: 6px solid #e3d5bb;
+    transform: scale(1);
+  }
+  40% {
+    transform: scale(1.08);
+  }
+  100% {
+    background-color: #d6d0c6;
+    color: #9a9388;
+    border-bottom: 0 solid #e3d5bb;
+    transform: scale(1);
+  }
+}
+
+/* The glint on a hinted key: grows, turns a little, then is gone. */
+@keyframes key-sparkle {
+  0% {
+    opacity: 0;
+    transform: scale(0.2) rotate(0deg);
+  }
+  35% {
+    opacity: 1;
+    transform: scale(1.1) rotate(45deg);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0.6) rotate(90deg);
+  }
+}
+
+/* The lost heart splits in two; each half tips away and falls. */
+@keyframes heart-left {
+  0% {
+    transform: translate(0, 0) rotate(0deg);
+    opacity: 1;
+  }
+  25% {
+    transform: translate(-0.5px, 0.5px) rotate(-6deg);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(-4px, 14px) rotate(-35deg);
+    opacity: 0;
+  }
+}
+
+@keyframes heart-right {
+  0% {
+    transform: translate(0, 0) rotate(0deg);
+    opacity: 1;
+  }
+  25% {
+    transform: translate(0.5px, 0.5px) rotate(6deg);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(4px, 14px) rotate(35deg);
+    opacity: 0;
+  }
+}
+
+.animate-key-right {
+  animation: key-right 0.3s ease-out;
+}
+
+.animate-key-wrong {
+  animation: key-wrong 0.4s ease-in-out;
+}
+
+.animate-key-fade {
+  animation: key-fade 0.3s ease-out both;
+}
+
+.animate-key-sparkle {
+  animation: key-sparkle 0.45s ease-out both;
+}
+
+.animate-heart-left {
+  animation: heart-left 0.6s ease-in forwards;
+  transform-box: fill-box;
+  transform-origin: 100% 50%;
+}
+
+.animate-heart-right {
+  animation: heart-right 0.6s ease-in forwards;
+  transform-box: fill-box;
+  transform-origin: 0% 50%;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-bob,
   .animate-shake,
   .animate-pop,
   .animate-wave,
   .animate-talk,
-  .animate-breathe {
+  .animate-breathe,
+  .animate-key-right,
+  .animate-key-wrong,
+  .animate-key-fade,
+  .animate-key-sparkle,
+  .animate-heart-left,
+  .animate-heart-right {
     animation: none;
+  }
+
+  /* With no motion, skip the glint and the cracking heart entirely. */
+  .animate-key-sparkle,
+  .animate-heart-left,
+  .animate-heart-right {
+    display: none;
   }
 }

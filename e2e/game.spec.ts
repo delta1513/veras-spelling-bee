@@ -229,7 +229,7 @@ async function playRoundWithMistakes(page: Page, wrong: number, hints: number) {
   }
 }
 
-test("a perfect round fills the score bar to 100% and the table shows the counts", async ({
+test("a perfect round earns 3 stars and 100% and the table shows the counts", async ({
   page,
 }) => {
   await start(page, "easy");
@@ -253,11 +253,11 @@ test("a perfect round fills the score bar to 100% and the table shows the counts
     "data-value",
     String(ROUND_SIZE),
   );
-  // The bar animates up from empty rather than appearing full.
-  await expect(page.getByTestId("score-bar-fill")).toHaveAttribute(
-    "data-shown",
-    "100",
+  await expect(page.getByTestId("score-stars")).toHaveAttribute(
+    "data-stars",
+    "3",
   );
+  await expect(page.getByTestId("score-percent")).toHaveText("100%");
 });
 
 test("spending every hint and all but one life on a word scores just 1 point for it", async ({
@@ -281,6 +281,11 @@ test("spending every hint and all but one life on a word scores just 1 point for
   await expect(page.getByTestId("score-row-wrong")).toHaveAttribute(
     "data-value",
     "4",
+  );
+  // 94% is short of perfect but at least 80%.
+  await expect(page.getByTestId("score-stars")).toHaveAttribute(
+    "data-stars",
+    "2",
   );
 });
 

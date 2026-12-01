@@ -328,3 +328,30 @@ export function LightbulbIcon({
     </svg>
   );
 }
+
+/** A chunky five-point star. Earned is gold with a highlight; unearned is flat pale grey. */
+export function StarIcon({
+  earned,
+  className,
+}: IconProps & { earned: boolean }) {
+  const d =
+    "M12 2.6l2.9 6 6.5.8-4.8 4.5 1.3 6.5L12 17.2l-5.9 3.2 1.3-6.5-4.8-4.5 6.5-.8Z";
+  return (
+    <svg viewBox="0 0 24 24" className={className} aria-hidden="true">
+      {earned ? (
+        <>
+          <path d={d} fill="#ffc83d" stroke="#b07a0a" strokeWidth="1.6" strokeLinejoin="round" />
+          <path
+            d="M9.4 8.6l1.6-3.2"
+            fill="none"
+            stroke="#fff3c4"
+            strokeWidth="1.5"
+            strokeLinecap="round"
+          />
+        </>
+      ) : (
+        <path d={d} fill="#ebe7df" stroke="#c9c3b6" strokeWidth="1.6" strokeLinejoin="round" />
+      )}
+    </svg>
+  );
+}

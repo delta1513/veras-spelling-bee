@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { CheckIcon, CrossIcon, LightbulbIcon } from "./icons";
+import { playStar } from "@/lib/sounds";
+import { CheckIcon, CrossIcon, LightbulbIcon, StarIcon } from "./icons";
 
 export interface RoundStats {
   /** Lightbulb taps across the whole round. */
@@ -14,42 +15,75 @@ export interface RoundStats {
   maxScore: number;
 }
 
-const FILL_MS = 1600;
+const COUNT_MS = 1500;
+const FIRST_STAR_MS = 400;
+const STAR_GAP_MS = 450;
+const STAR_COUNT = 3;
 
 /** The share of the best possible score, as a whole percentage. */
 function percentOf({ score, maxScore }: RoundStats): number {
   return maxScore > 0 ? Math.round((score / maxScore) * 100) : 0;
 }
 
+/** Perfect is 3 stars, 80% or more is 2, and a finished round always gets 1. */
+export function starsFor({ score, maxScore }: RoundStats): number {
+  const ratio = maxScore > 0 ? score / maxScore : 0;
+  if (ratio >= 1) return 3;
+  if (ratio >= 0.8) return 2;
+  return 1;
+}
+
 /**
  * Score card for the trophy screen. No sentences: each row is an icon and a
- * number, and the bar fills up to show how close the round was to perfect.
+ * number, and three stars pop in to show how close the round was to perfect.
  */
 export default function ScorePanel({ stats }: { stats: RoundStats }) {
   const target = percentOf(stats);
+  const earnedCount = starsFor(stats);
+  const [shownStars, setShownStars] = useState(0);
   const [shown, setShown] = useState(0);
 
-  // Fill from empty to the final percentage so the result lands as a moment.
   useEffect(() => {
     const reduced = window.matchMedia(
       "(prefers-reduced-motion: reduce)",
     ).matches;
     if (reduced) {
-      const id = window.requestAnimationFrame(() => setShown(target));
+      // Everything at once, silently.
+      const id = window.requestAnimationFrame(() => {
+        setShownStars(STAR_COUNT);
+        setShown(target);
+      });
       return () => window.cancelAnimationFrame(id);
     }
+
+    const timers: number[] = [];
+    for (let i = 0; i < STAR_COUNT; i++) {
+      timers.push(
+        window.setTimeout(() => {
+          setShownStars(i + 1);
+          if (i < earnedCount) playStar(i);
+        }, FIRST_STAR_MS + i * STAR_GAP_MS),
+      );
+    }
+
     let frame = 0;
     let start: number | undefined;
     const tick = (now: number) => {
       start ??= now;
-      const t = Math.min((now - start) / FILL_MS, 1);
-      const eased = 1 - Math.pow(1 - t, 3);
-      setShown(target * eased);
+      const t = Math.min((now - start) / COUNT_MS, 1);
+      setShown(target * (1 - Math.pow(1 - t, 3)));
       if (t < 1) frame = window.requestAnimationFrame(tick);
     };
-    frame = window.requestAnimationFrame(tick);
-    return () => window.cancelAnimationFrame(frame);
-  }, [target]);
+    timers.push(
+      window.setTimeout(() => {
+        frame = window.requestAnimationFrame(tick);
+      }, FIRST_STAR_MS),
+    );
+    return () => {
+      timers.forEach((id) => window.clearTimeout(id));
+      window.cancelAnimationFrame(frame);
+    };
+  }, [target, earnedCount]);
 
   const rows = [
     {
@@ -103,26 +137,34 @@ export default function ScorePanel({ stats }: { stats: RoundStats }) {
         </tbody>
       </table>
 
-      <div className="flex flex-col gap-2">
+      <div className="flex flex-col items-center gap-1">
         <div
-          data-testid="score-bar"
-          role="progressbar"
-          aria-label="score"
-          aria-valuemin={0}
-          aria-valuemax={100}
-          aria-valuenow={Math.round(shown)}
-          className="h-8 w-full overflow-hidden rounded-full bg-black/10 shadow-inner"
+          data-testid="score-stars"
+          data-stars={earnedCount}
+          className="flex items-end justify-center gap-2"
         >
-          <div
-            data-testid="score-bar-fill"
-            data-shown={Math.round(shown)}
-            className="h-full rounded-full bg-gradient-to-r from-[color:var(--color-honey)] to-[color:var(--color-go)]"
-            style={{ width: `${shown}%` }}
-          />
+          {Array.from({ length: STAR_COUNT }, (_, i) => {
+            const earned = i < earnedCount;
+            const visible = i < shownStars;
+            return (
+              <div
+                key={i}
+                data-testid={`score-star-${i}`}
+                data-earned={earned}
+                data-shown={visible}
+                // The middle star sits a little higher, like a crown.
+                className={`${i === 1 ? "-translate-y-2" : ""} ${
+                  visible ? "animate-star-pop" : "opacity-0"
+                } ${visible && !earned ? "opacity-60" : ""}`}
+              >
+                <StarIcon earned={earned} className="h-20 w-20 roomy:h-24 roomy:w-24" />
+              </div>
+            );
+          })}
         </div>
         <p
           data-testid="score-percent"
-          className="text-center text-3xl font-black tabular-nums text-[color:var(--color-ink)]"
+          className="text-center text-xl font-black tabular-nums text-[color:var(--color-ink)]/70"
         >
           {Math.round(shown)}%
         </p>

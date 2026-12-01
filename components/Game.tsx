@@ -14,6 +14,7 @@ import {
 } from "@/lib/words";
 import FailOverlay from "./FailOverlay";
 import Keyboard, { type PressResult } from "./Keyboard";
+import ProgressTrail from "./ProgressTrail";
 import RoundComplete from "./RoundComplete";
 import SuccessOverlay from "./SuccessOverlay";
 import WordDisplay from "./WordDisplay";
@@ -297,27 +298,7 @@ export default function Game({
         </div>
       </header>
 
-      <div
-        className="flex flex-wrap justify-center gap-1.5"
-        data-testid="progress"
-        data-progress={state.wordIndex}
-        aria-hidden="true"
-      >
-        {state.words.map((_, index) => (
-          <span
-            key={index}
-            data-testid={`progress-dot-${index}`}
-            data-done={index < state.wordIndex ? "true" : "false"}
-            className={`h-2.5 w-2.5 rounded-full ${
-              index < state.wordIndex
-                ? "bg-[color:var(--color-go)]"
-                : index === state.wordIndex
-                  ? "bg-[color:var(--color-honey-deep)]"
-                  : "bg-black/15"
-            }`}
-          />
-        ))}
-      </div>
+      <ProgressTrail total={state.words.length} current={state.wordIndex} />
 
       {/* Picture and word stay centred in whatever space the keyboard leaves. */}
       <div className="flex flex-1 flex-col items-center justify-center gap-5">

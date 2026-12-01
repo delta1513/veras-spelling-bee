@@ -30,14 +30,17 @@ function tileSize(length: number) {
 export default function WordDisplay({
   slots,
   shake,
-  speaking = false,
+  speakingIndex = null,
+  onTileTap,
   flying,
   celebrating = false,
 }: {
   slots: Slot[];
   shake: boolean;
-  /** The letter for the arrowed tile is being read aloud. */
-  speaking?: boolean;
+  /** The tile whose letter is being read aloud, if any. */
+  speakingIndex?: number | null;
+  /** A tile was tapped. The game decides what, if anything, to say. */
+  onTileTap?: (index: number) => void;
   /** Tiles whose letter is still flying in from the key; they stay blank-looking. */
   flying?: ReadonlySet<number>;
   /** The word is finished: once the last letter lands, the tiles ripple green. */
@@ -82,39 +85,51 @@ export default function WordDisplay({
           const inFlight = justFilled && !!flying?.has(index);
           const wellLook = hidden || inFlight;
           const ripple = rippling && !wellLook;
+          const talking = speakingIndex === index;
           return (
-            <div
-              key={index}
-              data-testid={`tile-${index}`}
-              data-blank={slot.blank ? "true" : "false"}
-              data-filled={hidden ? "false" : "true"}
-              data-speaking={speaking && index === cursor ? "true" : "false"}
-              style={
-                ripple
-                  ? ({
-                      animationDelay: `${index * stagger}ms`,
-                      "--ripple-from": justFilled ? "#35b14a" : "#ffffff",
-                      "--ripple-text": justFilled ? "#ffffff" : "#2b2118",
-                      "--ripple-edge": justFilled ? "#23893a" : "#e3d5bb",
-                    } as React.CSSProperties)
-                  : undefined
-              }
-              className={[
-                "flex items-center justify-center rounded-xl font-black uppercase",
-                width,
-                box,
-                wellLook && speaking && index === cursor
-                  ? "animate-talk border-4 border-dashed border-[#4aa3df] bg-[#e6f3fc] shadow-[inset_0_3px_6px_rgb(74_163_223/0.3)]"
-                  : wellLook
-                    ? "animate-breathe border-4 border-dashed border-[color:var(--color-honey-deep)] bg-[color:var(--color-honey-light)] shadow-[inset_0_3px_6px_rgb(180_120_0/0.25)]"
-                    : ripple
-                      ? "animate-ripple border-b-[6px] border-[color:var(--color-go-edge)] bg-[color:var(--color-go)] text-white roomy:border-b-8"
-                    : justFilled
-                      ? "animate-pop border-b-[6px] border-[color:var(--color-go-edge)] bg-[color:var(--color-go)] text-white roomy:border-b-8"
-                      : "border-b-[6px] border-[color:var(--color-edge)] bg-white text-[color:var(--color-ink)] roomy:border-b-8",
-              ].join(" ")}
-            >
-              {wellLook ? "" : slot.letter}
+            <div key={index} className={`relative ${width}`}>
+              {/* The halo comes first in the DOM so the tile paints over it. */}
+              {talking && !wellLook && (
+                <span
+                  aria-hidden="true"
+                  data-testid={`halo-${index}`}
+                  className="animate-halo pointer-events-none absolute -inset-1 rounded-2xl bg-[#4aa3df]"
+                />
+              )}
+              <button
+                type="button"
+                data-testid={`tile-${index}`}
+                data-blank={slot.blank ? "true" : "false"}
+                data-filled={hidden ? "false" : "true"}
+                data-speaking={talking ? "true" : "false"}
+                aria-label={wellLook ? "say letter" : slot.letter}
+                onClick={() => onTileTap?.(index)}
+                style={
+                  ripple
+                    ? ({
+                        animationDelay: `${index * stagger}ms`,
+                        "--ripple-from": justFilled ? "#35b14a" : "#ffffff",
+                        "--ripple-text": justFilled ? "#ffffff" : "#2b2118",
+                        "--ripple-edge": justFilled ? "#23893a" : "#e3d5bb",
+                      } as React.CSSProperties)
+                    : undefined
+                }
+                className={[
+                  "relative flex w-full touch-manipulation items-center justify-center rounded-xl font-black uppercase transition-transform active:translate-y-0.5",
+                  box,
+                  wellLook && talking
+                    ? "animate-talk border-4 border-dashed border-[#4aa3df] bg-[#e6f3fc] shadow-[inset_0_3px_6px_rgb(74_163_223/0.3)]"
+                    : wellLook
+                      ? "animate-breathe border-4 border-dashed border-[color:var(--color-honey-deep)] bg-[color:var(--color-honey-light)] shadow-[inset_0_3px_6px_rgb(180_120_0/0.25)]"
+                      : ripple
+                        ? "animate-ripple border-b-[6px] border-[color:var(--color-go-edge)] bg-[color:var(--color-go)] text-white roomy:border-b-8"
+                        : justFilled
+                          ? "animate-pop border-b-[6px] border-[color:var(--color-go-edge)] bg-[color:var(--color-go)] text-white roomy:border-b-8"
+                          : "border-b-[6px] border-[color:var(--color-edge)] bg-white text-[color:var(--color-ink)] roomy:border-b-8",
+                ].join(" ")}
+              >
+                {wellLook ? "" : slot.letter}
+              </button>
             </div>
           );
         })}

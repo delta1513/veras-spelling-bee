@@ -154,14 +154,33 @@ export default function Game({
   const hintsLeft = MAX_HINTS - state.hintsUsed;
   const { supported: canSpeak, speaking, speak, stop } = useSpeakLetter();
   const cursor = cursorIndex(state.slots);
-  const neededLetter = cursor === -1 ? undefined : state.slots[cursor].letter;
 
   // Stop talking once the letter she was told about is no longer the one needed.
   useEffect(() => stop, [state.wordIndex, cursor, state.phase, stop]);
 
-  const handleSpeak = useCallback(() => {
-    if (state.phase === "playing" && neededLetter) speak(neededLetter);
-  }, [state.phase, neededLetter, speak]);
+  // Which tile is talking. Only meaningful while the speech hook says so.
+  const [talkingTile, setTalkingTile] = useState<number | null>(null);
+  const speakingIndex = speaking ? talkingTile : null;
+
+  /**
+   * A tile that shows a letter says its own letter. A blank (or the speaker
+   * button, which passes the arrowed blank) says the needed letter instead.
+   */
+  const speakTile = useCallback(
+    (index: number) => {
+      if (!canSpeak || state.phase !== "playing") return;
+      const slot = state.slots[index];
+      if (!slot) return;
+      const looksBlank = slot.blank && (!slot.filled || flying.has(index));
+      const target = looksBlank ? cursor : index;
+      if (target < 0) return;
+      setTalkingTile(target);
+      speak(state.slots[target].letter);
+    },
+    [canSpeak, state.phase, state.slots, flying, cursor, speak],
+  );
+
+  const handleSpeak = useCallback(() => speakTile(cursor), [speakTile, cursor]);
 
   const handlePress = useCallback(
     (letter: string, keyRect: DOMRect): PressResult => {
@@ -394,18 +413,18 @@ export default function Game({
             <button
               type="button"
               data-testid="btn-speak"
-              data-speaking={speaking ? "true" : "false"}
+              data-speaking={speakingIndex === cursor ? "true" : "false"}
               aria-label="say letter"
               disabled={!canSpeak || state.phase !== "playing"}
               onClick={handleSpeak}
               className={`flex h-20 w-16 items-center justify-center pressable rounded-full bg-white disabled:border-b-0 disabled:opacity-60 roomy:h-28 roomy:w-24 spacious:h-24 ${
-                speaking
+                speakingIndex === cursor
                   ? "animate-talk scale-110 ring-4 ring-[#4aa3df] transition-transform"
                   : "transition-transform"
               }`}
             >
               <SpeakerIcon
-                speaking={speaking}
+                speaking={speakingIndex === cursor}
                 className="h-10 w-10 roomy:h-16 roomy:w-16"
               />
             </button>
@@ -416,7 +435,8 @@ export default function Game({
           slots={state.slots}
           shake={shake && (state.phase === "playing" || state.phase === "failing")}
           celebrating={state.phase === "celebrating"}
-          speaking={speaking}
+          speakingIndex={speakingIndex}
+          onTileTap={speakTile}
           flying={flying}
         />
       </div>

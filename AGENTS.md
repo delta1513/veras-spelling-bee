@@ -62,6 +62,7 @@ The player sees one picture, which shows a word. Most letters of the word are on
 - A wrong letter turns its key gray for the rest of the word. It costs one life.
 - If lives reach zero, the game shows a sad face and a restart button.
 - If the player finishes all words, the game shows a trophy.
+- The player can tap a tile that shows a letter to hear that letter. A blue glow pulses behind the tile while it speaks. Tapping a blank tile does the same as the speaker button.
 
 The game has four difficulty levels. The table shows the values.
 

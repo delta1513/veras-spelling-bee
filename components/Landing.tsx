@@ -1,7 +1,8 @@
 "use client";
 
+import { useEffect } from "react";
 import type { Difficulty } from "@/lib/types";
-import { DIFFICULTY_ORDER } from "@/lib/words";
+import { ALL_WORDS, DIFFICULTY_ORDER } from "@/lib/words";
 
 /**
  * Difficulty is communicated by colour and by how many bees are on the button.
@@ -19,6 +20,15 @@ export default function Landing({
 }: {
   onStart: (difficulty: Difficulty) => void;
 }) {
+  // Warm the browser cache with every word picture while Vera picks a level,
+  // so each picture appears at once when its word comes up, even on a first
+  // visit. ALL_WORDS covers every difficulty's pool.
+  useEffect(() => {
+    for (const word of ALL_WORDS) {
+      new Image().src = `/pictograms/${word}.png`;
+    }
+  }, []);
+
   return (
     <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col items-center gap-4 px-4 py-6 roomy:max-w-2xl roomy:gap-6 spacious:gap-3 spacious:py-3">
       <h1 className="text-center text-3xl font-black tracking-tight text-[color:var(--color-ink)] roomy:text-5xl spacious:text-4xl">

@@ -57,7 +57,7 @@ export default function WordDisplay({
   return (
     <div className={shake ? "animate-shake" : undefined} data-testid="word">
       {/* The arrow track sits above the tiles so it can line up with one of them. */}
-      <div className="flex justify-center gap-1 roomy:gap-2" aria-hidden="true">
+      <div className="pointer-events-none relative z-10 flex justify-center gap-1 roomy:gap-2" aria-hidden="true">
         {slots.map((_, index) => (
           <div
             key={index}
@@ -65,7 +65,7 @@ export default function WordDisplay({
           >
             {index === cursor && (
               <span
-                className="animate-bob"
+                className="animate-bob relative z-10"
                 data-testid="cursor-arrow"
                 data-cursor-index={index}
               >

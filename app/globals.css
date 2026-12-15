@@ -49,6 +49,26 @@ button {
   user-select: none;
 }
 
+@keyframes logo-breathe {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.03);
+  }
+}
+
+@keyframes logo-sway {
+  0%,
+  100% {
+    transform: rotate(-2deg);
+  }
+  50% {
+    transform: rotate(2deg);
+  }
+}
+
 @keyframes bob {
   0%,
   100% {
@@ -178,6 +198,14 @@ button {
 
 .animate-talk {
   animation: talk 0.9s ease-out infinite;
+}
+
+.animate-logo-breathe {
+  animation: logo-breathe 6s ease-in-out infinite;
+}
+
+.animate-logo-sway {
+  animation: logo-sway 9s ease-in-out infinite;
 }
 
 .animate-bob {
@@ -544,6 +572,8 @@ button {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .animate-logo-breathe,
+  .animate-logo-sway,
   .animate-bob,
   .animate-shake,
   .animate-pop,

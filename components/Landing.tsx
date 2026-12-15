@@ -34,14 +34,14 @@ export default function Landing({
   return (
     <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col items-center gap-4 px-4 py-6 roomy:max-w-2xl roomy:gap-6 spacious:gap-3 spacious:py-3">
       <HiveBackground />
-      <h1 className="w-full">
+      <h1 className="animate-logo-breathe w-full">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src="/logo.svg"
           alt="Vera's Spelling Bee"
-          width={833}
-          height={222}
-          className="mx-auto h-auto w-full spacious:max-w-md"
+          width={880}
+          height={236}
+          className="animate-logo-sway mx-auto h-auto w-full spacious:max-w-md"
           data-testid="landing-logo"
         />
       </h1>

@@ -59,6 +59,7 @@ export default function HiveBackground() {
           }
           ctx.closePath();
           if (filled(col, row)) {
+            ctx.globalAlpha = 0.5;
             // Glossy honey, like the cells of the progress trail.
             const g = ctx.createLinearGradient(0, cy - R, 0, cy + R);
             g.addColorStop(0, "#ffd966");
@@ -76,6 +77,7 @@ export default function HiveBackground() {
             ctx.fillStyle = "rgba(255, 255, 255, 0.55)";
             ctx.fill();
             ctx.restore();
+            ctx.globalAlpha = 1;
           } else {
             ctx.strokeStyle = "rgba(255, 200, 61, 0.3)";
             ctx.lineWidth = 2;
@@ -94,7 +96,7 @@ export default function HiveBackground() {
     <canvas
       ref={ref}
       aria-hidden
-      className="pointer-events-none fixed inset-0 -z-10 h-full w-full bg-[color:var(--color-hive)] saturate-50"
+      className="pointer-events-none fixed inset-0 -z-10 h-full w-full bg-[color:var(--color-hive)]"
     />
   );
 }

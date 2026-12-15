@@ -1,186 +1,32 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 340" width="640" height="340" role="img" aria-label="Vera's Spelling Bee">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 505 110" width="505" height="110" role="img" aria-label="Vera's Spelling Bee">
   <defs>
-    <!-- Hand-drawn wobble for outlines -->
-    <filter id="wobble" x="-5%" y="-5%" width="110%" height="110%">
-      <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="3" result="n"/>
-      <feDisplacementMap in="SourceGraphic" in2="n" scale="3.2" xChannelSelector="R" yChannelSelector="G"/>
+    <filter id="wobble" x="-5%" y="-10%" width="110%" height="120%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.04" numOctaves="2" seed="4"/>
+      <feDisplacementMap in="SourceGraphic" scale="3.5" xChannelSelector="R" yChannelSelector="G"/>
     </filter>
-    <!-- Painted texture: wobble + grainy pigment -->
-    <filter id="paint" x="-5%" y="-5%" width="110%" height="110%">
-      <feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="2" seed="8" result="w"/>
-      <feDisplacementMap in="SourceGraphic" in2="w" scale="4" xChannelSelector="R" yChannelSelector="G" result="d"/>
-      <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="3" seed="2" result="grain"/>
-      <feColorMatrix in="grain" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -0.35 1.12" result="mask"/>
-      <feComposite in="d" in2="mask" operator="in"/>
-    </filter>
-    <radialGradient id="sky" cx="50%" cy="45%" r="60%">
-      <stop offset="0" stop-color="#cfe9f7"/>
-      <stop offset="0.7" stop-color="#a9d6f0"/>
-      <stop offset="1" stop-color="#a9d6f0" stop-opacity="0"/>
-    </radialGradient>
-    <linearGradient id="honey" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#ffd84a"/>
-      <stop offset="1" stop-color="#f2a915"/>
-    </linearGradient>
-    <linearGradient id="wing" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#ffffff" stop-opacity="0.95"/>
-      <stop offset="1" stop-color="#bfe3f6" stop-opacity="0.8"/>
-    </linearGradient>
-    <g id="cell">
-      <path d="M0,-22 L19,-11 L19,11 L0,22 L-19,11 L-19,-11 Z"/>
+    <g id="t" font-family="Nunito,sans-serif" font-weight="900" text-anchor="start">
+    <text x="20" y="70.9" font-size="55" transform="rotate(8.1 20 70.9)">V</text>
+    <text x="55" y="72.4" font-size="50" transform="rotate(-7.7 55 72.4)">e</text>
+    <text x="81" y="76.1" font-size="55" transform="rotate(1.5 81 76.1)">r</text>
+    <text x="110" y="71.3" font-size="53" transform="rotate(-8.3 110 71.3)">a</text>
+    <text x="137" y="72.5" font-size="51" transform="rotate(-4.7 137 72.5)">&#39;</text>
+    <text x="148" y="68.2" font-size="50" transform="rotate(5.9 148 68.2)">s</text>
+    <text x="192" y="72.8" font-size="53" transform="rotate(2.4 192 72.8)">S</text>
+    <text x="222" y="71.0" font-size="50" transform="rotate(1.4 222 71.0)">p</text>
+    <text x="249" y="75.6" font-size="53" transform="rotate(-8.2 249 75.6)">e</text>
+    <text x="277" y="72.4" font-size="54" transform="rotate(-1.5 277 72.4)">l</text>
+    <text x="291" y="75.2" font-size="59" transform="rotate(-3.4 291 75.2)">l</text>
+    <text x="307" y="72.7" font-size="52" transform="rotate(-7.1 307 72.7)">i</text>
+    <text x="321" y="72.5" font-size="53" transform="rotate(-2.3 321 72.5)">n</text>
+    <text x="348" y="73.2" font-size="51" transform="rotate(1.2 348 73.2)">g</text>
+    <text x="393" y="71.3" font-size="57" transform="rotate(3.2 393 71.3)">B</text>
+    <text x="428" y="76.2" font-size="55" transform="rotate(-0.6 428 76.2)">e</text>
+    <text x="457" y="74.9" font-size="55" transform="rotate(-3.6 457 74.9)">e</text>
     </g>
   </defs>
-
-  <!-- Sky-blue watercolour wash -->
-  <g filter="url(#paint)">
-    <ellipse cx="320" cy="168" rx="300" ry="150" fill="url(#sky)"/>
-    <ellipse cx="190" cy="120" rx="120" ry="60" fill="#bfe1f4" opacity="0.6"/>
-    <ellipse cx="470" cy="215" rx="140" ry="55" fill="#bfe1f4" opacity="0.55"/>
-  </g>
-
-  <!-- Honeycomb cluster, bottom-left -->
-  <g filter="url(#paint)" transform="translate(70 262)">
-    <use href="#cell" fill="#ffcf3a" transform="translate(0 0)"/>
-    <use href="#cell" fill="#ffe27a" transform="translate(38 0)"/>
-    <use href="#cell" fill="#f5b51e" transform="translate(19 -33)"/>
-    <use href="#cell" fill="#ffd84a" transform="translate(-19 -33)"/>
-    <use href="#cell" fill="#fff3c4" transform="translate(57 -33)"/>
-    <use href="#cell" fill="#ffd84a" transform="translate(19 33)"/>
-  </g>
-  <g filter="url(#wobble)" transform="translate(70 262)" fill="none" stroke="#3a3a3f" stroke-width="3" stroke-linejoin="round">
-    <use href="#cell" transform="translate(0 0)"/>
-    <use href="#cell" transform="translate(38 0)"/>
-    <use href="#cell" transform="translate(19 -33)"/>
-    <use href="#cell" transform="translate(-19 -33)"/>
-    <use href="#cell" transform="translate(57 -33)"/>
-    <use href="#cell" transform="translate(19 33)"/>
-  </g>
-  <!-- honey drip -->
-  <path filter="url(#paint)" d="M82,290 q4,14 0,22 q-5,6 -8,0 q-3,-8 2,-22 z" fill="#f2a915"/>
-
-  <!-- Dotted flight path -->
-  <path filter="url(#wobble)" d="M150,240 C230,300 300,250 330,210 S440,140 488,108" fill="none" stroke="#3a3a3f" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="2 13"/>
-
-  <!-- Sparkles -->
-  <g filter="url(#wobble)" fill="#ffffff" stroke="#3a3a3f" stroke-width="2.5" stroke-linejoin="round">
-    <path d="M600,60 l5,13 13,5 -13,5 -5,13 -5,-13 -13,-5 13,-5 z"/>
-    <path d="M36,92 l4,9 9,4 -9,4 -4,9 -4,-9 -9,-4 9,-4 z"/>
-    <path d="M590,270 l3,8 8,3 -8,3 -3,8 -3,-8 -8,-3 8,-3 z" fill="#ffd84a"/>
-  </g>
-
-  <!-- ===== The bee, holding a pencil, top-right ===== -->
-  <g transform="translate(528 92) rotate(-12)">
-    <!-- wings (behind) -->
-    <g filter="url(#paint)">
-      <ellipse cx="-14" cy="-36" rx="22" ry="32" transform="rotate(-28 -14 -36)" fill="url(#wing)"/>
-      <ellipse cx="14" cy="-38" rx="18" ry="27" transform="rotate(22 14 -38)" fill="url(#wing)"/>
-    </g>
-    <g filter="url(#wobble)" fill="none" stroke="#3a3a3f" stroke-width="3">
-      <ellipse cx="-14" cy="-36" rx="22" ry="32" transform="rotate(-28 -14 -36)"/>
-      <ellipse cx="14" cy="-38" rx="18" ry="27" transform="rotate(22 14 -38)"/>
-      <path d="M-14,-12 q-6,-22 -2,-46" stroke-width="1.6" opacity="0.6"/>
-    </g>
-    <!-- body -->
-    <g filter="url(#paint)">
-      <ellipse cx="0" cy="0" rx="44" ry="32" fill="url(#honey)"/>
-    </g>
-    <g filter="url(#wobble)">
-      <path d="M-14,-30 q-8,30 0,60 l14,1 q-8,-31 0,-62 z" fill="#3a3a3f"/>
-      <path d="M14,-29 q-7,29 0,58 l11,-6 q-5,-23 0,-46 z" fill="#3a3a3f"/>
-      <path d="M44,0 l14,4 -14,4 z" fill="#3a3a3f"/>
-      <ellipse cx="0" cy="0" rx="44" ry="32" fill="none" stroke="#3a3a3f" stroke-width="3.5"/>
-      <!-- highlight -->
-      <path d="M-30,-16 q10,-10 24,-12" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity="0.85"/>
-    </g>
-    <!-- head -->
-    <g filter="url(#paint)"><circle cx="-50" cy="-6" r="24" fill="#ffd84a"/></g>
-    <g filter="url(#wobble)" stroke="#3a3a3f" stroke-linecap="round">
-      <circle cx="-50" cy="-6" r="24" fill="none" stroke-width="3.5"/>
-      <!-- antennae -->
-      <path d="M-56,-28 q-6,-20 -20,-24" fill="none" stroke-width="3"/>
-      <path d="M-44,-29 q2,-20 12,-28" fill="none" stroke-width="3"/>
-      <circle cx="-77" cy="-52" r="4.5" fill="#3a3a3f"/>
-      <circle cx="-31" cy="-58" r="4.5" fill="#3a3a3f"/>
-      <!-- face -->
-      <circle cx="-60" cy="-10" r="4" fill="#3a3a3f" stroke="none"/>
-      <circle cx="-44" cy="-11" r="4" fill="#3a3a3f" stroke="none"/>
-      <circle cx="-61.5" cy="-11.5" r="1.3" fill="#fff" stroke="none"/>
-      <circle cx="-45.5" cy="-12.5" r="1.3" fill="#fff" stroke="none"/>
-      <path d="M-60,2 q8,8 16,0" fill="none" stroke-width="3"/>
-      <ellipse cx="-67" cy="0" rx="4.5" ry="3" fill="#f6a0a0" stroke="none" opacity="0.8"/>
-      <ellipse cx="-36" cy="-1" rx="4.5" ry="3" fill="#f6a0a0" stroke="none" opacity="0.8"/>
-    </g>
-    <!-- pencil held under the bee -->
-    <g transform="translate(-24 38) rotate(28)">
-      <g filter="url(#paint)">
-        <rect x="-6" y="-34" width="12" height="52" fill="#7fc4ea"/>
-        <rect x="-6" y="-42" width="12" height="9" fill="#f6a0a0"/>
-        <path d="M-6,18 L0,34 L6,18 Z" fill="#fff1d0"/>
-      </g>
-      <g filter="url(#wobble)" stroke="#3a3a3f" stroke-width="2.6" stroke-linejoin="round" fill="none">
-        <rect x="-6" y="-42" width="12" height="60"/>
-        <path d="M-6,-33 h12"/>
-        <path d="M-6,18 L0,34 L6,18"/>
-        <path d="M-2,29 L0,34 L2,29 Z" fill="#3a3a3f"/>
-      </g>
-    </g>
-    <!-- little arm holding the pencil -->
-    <path filter="url(#wobble)" d="M-22,26 q-4,10 -8,14" fill="none" stroke="#3a3a3f" stroke-width="3" stroke-linecap="round"/>
-  </g>
-
-  <!-- ===== Lettering ===== -->
-  <!-- "Vera's" in a script-ish hand -->
-  <g filter="url(#wobble)" font-family="'Nunito', 'Comic Sans MS', 'Segoe Print', cursive" font-weight="900" text-anchor="middle">
-    <text x="252" y="118" font-size="64" fill="#3a3a3f" stroke="#3a3a3f" stroke-width="10" stroke-linejoin="round" transform="rotate(-6 252 118)">Vera's</text>
-    <text x="252" y="118" font-size="64" fill="#7fc4ea" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" paint-order="stroke" transform="rotate(-6 252 118)">Vera's</text>
-  </g>
-
-  <!-- "SPELLING BEE" — each letter bounces, painted honey with dark outline -->
-  <g font-family="'Nunito', 'Arial Rounded MT Bold', sans-serif" font-weight="900" font-size="58" text-anchor="middle">
-    <!-- dark shadow/outline layer -->
-    <g filter="url(#wobble)" fill="#3a3a3f" stroke="#3a3a3f" stroke-width="12" stroke-linejoin="round" transform="translate(3 5)">
-      <text x="140" y="196" transform="rotate(-8 140 196)">S</text>
-      <text x="180" y="190" transform="rotate(5 180 190)">P</text>
-      <text x="220" y="197" transform="rotate(-4 220 197)">E</text>
-      <text x="254" y="191" transform="rotate(6 254 191)">L</text>
-      <text x="284" y="198" transform="rotate(-5 284 198)">L</text>
-      <text x="310" y="190" transform="rotate(4 310 190)">I</text>
-      <text x="346" y="197" transform="rotate(-6 346 197)">N</text>
-      <text x="392" y="190" transform="rotate(5 392 190)">G</text>
-    </g>
-    <g filter="url(#wobble)" fill="#3a3a3f" stroke="#3a3a3f" stroke-width="12" stroke-linejoin="round">
-      <text x="140" y="196" transform="rotate(-8 140 196)">S</text>
-      <text x="180" y="190" transform="rotate(5 180 190)">P</text>
-      <text x="220" y="197" transform="rotate(-4 220 197)">E</text>
-      <text x="254" y="191" transform="rotate(6 254 191)">L</text>
-      <text x="284" y="198" transform="rotate(-5 284 198)">L</text>
-      <text x="310" y="190" transform="rotate(4 310 190)">I</text>
-      <text x="346" y="197" transform="rotate(-6 346 197)">N</text>
-      <text x="392" y="190" transform="rotate(5 392 190)">G</text>
-    </g>
-    <g filter="url(#paint)" fill="url(#honey)">
-      <text x="140" y="196" transform="rotate(-8 140 196)">S</text>
-      <text x="180" y="190" transform="rotate(5 180 190)">P</text>
-      <text x="220" y="197" transform="rotate(-4 220 197)">E</text>
-      <text x="254" y="191" transform="rotate(6 254 191)">L</text>
-      <text x="284" y="198" transform="rotate(-5 284 198)">L</text>
-      <text x="310" y="190" transform="rotate(4 310 190)">I</text>
-      <text x="346" y="197" transform="rotate(-6 346 197)">N</text>
-      <text x="392" y="190" transform="rotate(5 392 190)">G</text>
-    </g>
-  </g>
-
-  <!-- "BEE" big, striped like the bee -->
-  <g font-family="'Nunito', 'Arial Rounded MT Bold', sans-serif" font-weight="900" font-size="96" text-anchor="middle">
-    <g filter="url(#wobble)" fill="#3a3a3f" stroke="#3a3a3f" stroke-width="14" stroke-linejoin="round">
-      <text x="300" y="300" transform="rotate(3 300 300)" letter-spacing="4">BEE</text>
-    </g>
-    <clipPath id="beeClip"><text x="300" y="300" transform="rotate(3 300 300)" letter-spacing="4">BEE</text></clipPath>
-    <g clip-path="url(#beeClip)" filter="url(#paint)">
-      <rect x="200" y="210" width="200" height="100" fill="#ffffff"/>
-      <rect x="200" y="226" width="200" height="22" fill="#ffd84a"/>
-      <rect x="200" y="262" width="200" height="22" fill="#f2a915"/>
-    </g>
-    <path filter="url(#wobble)" d="M226,236 q6,-6 14,-6" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/>
+  <g filter="url(#wobble)" stroke-linejoin="round" stroke-linecap="round">
+    <use href="#t" fill="#ffffff" stroke="#ffffff" stroke-width="20"/>
+    <use href="#t" fill="#89cff0" stroke="#89cff0" stroke-width="11"/>
+    <use href="#t" fill="#3a3a3f" stroke="#3a3a3f" stroke-width="1.5"/>
   </g>
 </svg>

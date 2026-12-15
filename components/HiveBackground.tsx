@@ -94,7 +94,7 @@ export default function HiveBackground() {
     <canvas
       ref={ref}
       aria-hidden
-      className="pointer-events-none fixed inset-0 -z-10 h-full w-full bg-[color:var(--color-hive)]"
+      className="pointer-events-none fixed inset-0 -z-10 h-full w-full bg-[color:var(--color-hive)] saturate-50"
     />
   );
 }

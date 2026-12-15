@@ -1,32 +1,42 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 505 110" width="505" height="110" role="img" aria-label="Vera's Spelling Bee">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 536 124" width="536" height="124" role="img" aria-label="Vera's Spelling Bee">
   <defs>
-    <filter id="wobble" x="-5%" y="-10%" width="110%" height="120%">
-      <feTurbulence type="fractalNoise" baseFrequency="0.04" numOctaves="2" seed="4"/>
-      <feDisplacementMap in="SourceGraphic" scale="3.5" xChannelSelector="R" yChannelSelector="G"/>
+    <filter id="canvas" x="-2%" y="-5%" width="104%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.7 0.08" numOctaves="2" seed="5" result="weave"/>
+      <feColorMatrix in="weave" type="matrix" values="0 0 0 0 0.55  0 0 0 0 0.47  0 0 0 0 0.35  0 0 0 0.35 -0.08" result="tint"/>
+      <feComposite in="tint" in2="SourceGraphic" operator="in" result="grain"/>
+      <feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="grain"/></feMerge>
     </filter>
-    <g id="t" font-family="Nunito,sans-serif" font-weight="900" text-anchor="start">
-    <text x="20" y="70.9" font-size="55" transform="rotate(8.1 20 70.9)">V</text>
-    <text x="55" y="72.4" font-size="50" transform="rotate(-7.7 55 72.4)">e</text>
-    <text x="81" y="76.1" font-size="55" transform="rotate(1.5 81 76.1)">r</text>
-    <text x="110" y="71.3" font-size="53" transform="rotate(-8.3 110 71.3)">a</text>
-    <text x="137" y="72.5" font-size="51" transform="rotate(-4.7 137 72.5)">&#39;</text>
-    <text x="148" y="68.2" font-size="50" transform="rotate(5.9 148 68.2)">s</text>
-    <text x="192" y="72.8" font-size="53" transform="rotate(2.4 192 72.8)">S</text>
-    <text x="222" y="71.0" font-size="50" transform="rotate(1.4 222 71.0)">p</text>
-    <text x="249" y="75.6" font-size="53" transform="rotate(-8.2 249 75.6)">e</text>
-    <text x="277" y="72.4" font-size="54" transform="rotate(-1.5 277 72.4)">l</text>
-    <text x="291" y="75.2" font-size="59" transform="rotate(-3.4 291 75.2)">l</text>
-    <text x="307" y="72.7" font-size="52" transform="rotate(-7.1 307 72.7)">i</text>
-    <text x="321" y="72.5" font-size="53" transform="rotate(-2.3 321 72.5)">n</text>
-    <text x="348" y="73.2" font-size="51" transform="rotate(1.2 348 73.2)">g</text>
-    <text x="393" y="71.3" font-size="57" transform="rotate(3.2 393 71.3)">B</text>
-    <text x="428" y="76.2" font-size="55" transform="rotate(-0.6 428 76.2)">e</text>
-    <text x="457" y="74.9" font-size="55" transform="rotate(-3.6 457 74.9)">e</text>
+    <filter id="shadow" x="-5%" y="-10%" width="110%" height="130%">
+      <feDropShadow dx="0" dy="3" stdDeviation="3" flood-color="#5a4320" flood-opacity="0.25"/>
+    </filter>
+    <filter id="scrawl" x="-5%" y="-15%" width="110%" height="130%">
+      <feTurbulence type="turbulence" baseFrequency="0.06" numOctaves="2" seed="9"/>
+      <feDisplacementMap in="SourceGraphic" scale="4" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    <g id="t" font-family="Nunito,sans-serif" font-weight="900">
+    <text x="34" y="79.7" font-size="60" transform="rotate(10.2 34 79.7)">V</text>
+    <text x="74" y="75.4" font-size="60" transform="rotate(0.2 74 75.4)">e</text>
+    <text x="105" y="75.8" font-size="62" transform="rotate(-0.7 105 75.8)">r</text>
+    <text x="136" y="67.5" font-size="60" transform="rotate(-5.5 136 67.5)">a</text>
+    <text x="169" y="72.3" font-size="47" transform="rotate(2.7 169 72.3)">&#39;</text>
+    <text x="179" y="79.3" font-size="51" transform="rotate(3.4 179 79.3)">s</text>
+    <text x="221" y="69.9" font-size="47" transform="rotate(-8.7 221 69.9)">S</text>
+    <text x="247" y="75.5" font-size="60" transform="rotate(-4.9 247 75.5)">p</text>
+    <text x="277" y="74.0" font-size="53" transform="rotate(3.9 277 74.0)">e</text>
+    <text x="306" y="72.5" font-size="60" transform="rotate(4.3 306 72.5)">l</text>
+    <text x="323" y="71.0" font-size="48" transform="rotate(5.8 323 71.0)">l</text>
+    <text x="335" y="75.0" font-size="55" transform="rotate(-13.2 335 75.0)">i</text>
+    <text x="349" y="72.2" font-size="49" transform="rotate(9.7 349 72.2)">n</text>
+    <text x="376" y="80.8" font-size="46" transform="rotate(-8.0 376 80.8)">g</text>
+    <text x="415" y="72.4" font-size="58" transform="rotate(13.5 415 72.4)">B</text>
+    <text x="450" y="70.3" font-size="52" transform="rotate(7.8 450 70.3)">e</text>
+    <text x="476" y="72.6" font-size="56" transform="rotate(-13.6 476 72.6)">e</text>
     </g>
   </defs>
-  <g filter="url(#wobble)" stroke-linejoin="round" stroke-linecap="round">
-    <use href="#t" fill="#ffffff" stroke="#ffffff" stroke-width="20"/>
-    <use href="#t" fill="#89cff0" stroke="#89cff0" stroke-width="11"/>
+  <g filter="url(#shadow)"><path d="M6.4,12.3 L15.9,12.5 L26.2,9.2 L31.2,13.7 L41.4,10.0 L54.5,11.3 L62.2,11.3 L69.7,9.2 L78.4,13.4 L86.4,12.5 L96.0,8.4 L105.2,11.4 L111.2,8.0 L123.3,10.5 L131.1,12.9 L139.8,13.0 L146.6,12.2 L155.6,12.9 L166.9,7.8 L171.1,8.4 L184.8,9.6 L191.5,8.7 L199.4,9.1 L207.2,10.2 L217.3,12.0 L226.6,12.1 L236.3,12.3 L243.9,7.3 L253.8,12.0 L262.7,9.5 L270.3,7.3 L279.7,9.3 L285.1,6.2 L297.2,11.6 L301.3,10.4 L312.0,6.4 L320.0,10.0 L332.1,5.6 L339.3,5.5 L348.6,7.1 L358.3,10.9 L364.7,10.9 L372.3,5.3 L382.7,4.9 L389.0,7.0 L400.2,5.4 L405.5,9.6 L415.8,10.1 L428.0,6.5 L434.1,7.2 L443.9,7.6 L452.1,7.6 L463.0,6.8 L468.7,8.0 L476.2,5.4 L489.4,6.6 L495.5,3.5 L503.4,6.8 L509.7,6.9 L522.1,3.5 L531.0,5.7 L531.1,12.7 L531.1,23.6 L525.3,26.1 L530.3,41.1 L526.6,44.9 L529.0,51.7 L526.9,59.5 L526.7,69.6 L525.8,75.7 L529.3,80.8 L527.4,94.3 L525.1,98.1 L528.7,106.1 L524.1,115.6 L518.5,113.7 L507.5,115.1 L501.9,115.8 L493.3,114.3 L481.5,117.2 L476.1,116.1 L463.5,114.2 L456.6,114.7 L449.5,118.6 L437.1,115.3 L432.1,117.6 L423.4,115.9 L410.7,115.6 L406.0,115.6 L394.6,116.5 L386.3,116.5 L380.6,115.1 L366.4,119.9 L363.0,120.2 L351.6,120.0 L345.9,115.7 L336.1,119.5 L326.9,117.6 L315.9,116.6 L306.9,115.1 L300.3,116.5 L293.0,115.1 L284.8,119.0 L276.2,120.3 L267.4,118.5 L253.4,119.5 L245.6,116.9 L239.9,118.3 L229.7,120.9 L222.2,117.4 L211.3,120.6 L204.0,120.2 L194.5,116.7 L186.9,120.5 L176.0,120.4 L171.8,120.6 L162.5,115.8 L152.7,121.0 L140.5,117.6 L133.1,119.2 L125.3,118.9 L118.8,116.1 L105.7,117.0 L97.4,116.7 L93.8,121.5 L79.8,119.4 L72.5,118.4 L64.0,120.4 L56.7,118.8 L45.6,118.6 L36.5,120.1 L31.4,119.1 L18.9,117.9 L11.9,120.6 L6.3,119.0 L6.7,113.3 L4.0,103.6 L4.8,98.5 L4.5,90.7 L5.1,79.4 L6.0,75.3 L2.6,65.4 L5.7,61.3 L10.1,49.6 L10.0,45.2 L5.2,34.9 L4.4,29.9 L9.0,22.8 Z" fill="#efe4cc" filter="url(#canvas)"/></g>
+  <g filter="url(#scrawl)" stroke-linejoin="round" stroke-linecap="round">
+    <use href="#t" fill="#f8f1e2" stroke="#f8f1e2" stroke-width="18"/>
+    <use href="#t" fill="#d6eefa" stroke="#d6eefa" stroke-width="10"/>
     <use href="#t" fill="#3a3a3f" stroke="#3a3a3f" stroke-width="1.5"/>
   </g>
 </svg>

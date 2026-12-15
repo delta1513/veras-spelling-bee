@@ -47,9 +47,6 @@ export default function HiveBackground() {
       const col0 = Math.floor(camX / W) - 1;
       const col1 = Math.ceil((camX + w) / W) + 1;
 
-      ctx.lineWidth = 2;
-      ctx.strokeStyle = "rgba(255, 200, 61, 0.3)";
-      ctx.fillStyle = "rgba(255, 200, 61, 0.25)";
       for (let row = row0; row <= row1; row++) {
         const shift = row & 1 ? W / 2 : 0;
         for (let col = col0; col <= col1; col++) {
@@ -61,8 +58,29 @@ export default function HiveBackground() {
             ctx.lineTo(cx + R * Math.cos(a), cy + R * Math.sin(a));
           }
           ctx.closePath();
-          if (filled(col, row)) ctx.fill();
-          ctx.stroke();
+          if (filled(col, row)) {
+            // Glossy honey, like the cells of the progress trail.
+            const g = ctx.createLinearGradient(0, cy - R, 0, cy + R);
+            g.addColorStop(0, "#ffd966");
+            g.addColorStop(1, "#f2a20c");
+            ctx.fillStyle = g;
+            ctx.fill();
+            ctx.strokeStyle = "#d9a11e";
+            ctx.lineWidth = 3;
+            ctx.stroke();
+            ctx.save();
+            ctx.translate(cx - R * 0.27, cy - R * 0.38);
+            ctx.rotate(-Math.PI / 6);
+            ctx.beginPath();
+            ctx.ellipse(0, 0, R * 0.28, R * 0.16, 0, 0, Math.PI * 2);
+            ctx.fillStyle = "rgba(255, 255, 255, 0.55)";
+            ctx.fill();
+            ctx.restore();
+          } else {
+            ctx.strokeStyle = "rgba(255, 200, 61, 0.3)";
+            ctx.lineWidth = 2;
+            ctx.stroke();
+          }
         }
       }
       if (!still) frame = requestAnimationFrame(draw);

@@ -69,12 +69,13 @@ export default function HiveBackground() {
             ctx.strokeStyle = "#d9a11e";
             ctx.lineWidth = 3;
             ctx.stroke();
+            ctx.globalAlpha = 1;
             ctx.save();
             ctx.translate(cx - R * 0.27, cy - R * 0.38);
             ctx.rotate(-Math.PI / 6);
             ctx.beginPath();
             ctx.ellipse(0, 0, R * 0.28, R * 0.16, 0, 0, Math.PI * 2);
-            ctx.fillStyle = "rgba(255, 255, 255, 0.55)";
+            ctx.fillStyle = "rgba(255, 255, 255, 0.7)";
             ctx.fill();
             ctx.restore();
             ctx.globalAlpha = 1;

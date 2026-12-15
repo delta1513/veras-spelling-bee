@@ -1,4 +1,5 @@
 "use client";
+import { playClick } from "@/lib/sounds";
 
 /**
  * Full-screen panel used for every end-of-state moment. Never a browser
@@ -50,7 +51,10 @@ export function BigButton({
       type="button"
       data-testid={testId}
       aria-label={label}
-      onClick={onClick}
+      onClick={() => {
+        playClick();
+        onClick();
+      }}
       className={`flex h-24 w-24 items-center justify-center rounded-full border-b-8 shadow-lg active:translate-y-1 active:border-b-4 roomy:h-32 roomy:w-32 ${className}`}
     >
       {icon}

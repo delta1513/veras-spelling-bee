@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { playClick } from "@/lib/sounds";
 import type { Difficulty } from "@/lib/types";
 import { ALL_WORDS, DIFFICULTY_ORDER } from "@/lib/words";
 
@@ -52,7 +53,10 @@ export default function Landing({
             <button
               key={difficulty}
               type="button"
-              onClick={() => onStart(difficulty)}
+              onClick={() => {
+                playClick();
+                onStart(difficulty);
+              }}
               data-testid={`difficulty-${difficulty}`}
               aria-label={difficulty}
               className={`flex min-h-20 items-center justify-center gap-2 rounded-3xl border-b-8 px-4 text-4xl shadow-md active:translate-y-1 active:border-b-4 roomy:min-h-28 roomy:gap-4 spacious:min-h-[5.5rem] ${className}`}

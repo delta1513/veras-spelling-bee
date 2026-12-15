@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { flyLetter } from "@/lib/flyLetter";
 import {
+  playClick,
   playCorrect,
   playJingle,
   playSparkle,
@@ -342,7 +343,10 @@ export default function Game({
           type="button"
           data-testid="btn-home"
           aria-label="home"
-          onClick={onHome}
+          onClick={() => {
+            playClick();
+            onHome();
+          }}
           className="flex h-12 w-12 items-center justify-center pressable rounded-full bg-white roomy:h-16 roomy:w-16"
         >
           <HomeIcon className="h-7 w-7 roomy:h-10 roomy:w-10" />

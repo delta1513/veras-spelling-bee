@@ -270,3 +270,77 @@ export function playJingle(): void {
     // Ignore.
   }
 }
+
+let noiseBuffer: AudioBuffer | null = null;
+
+/** Half a second of white noise, made once and reused. */
+function getNoise(ctx: AudioContext): AudioBuffer {
+  if (!noiseBuffer || noiseBuffer.sampleRate !== ctx.sampleRate) {
+    const length = Math.floor(ctx.sampleRate * 0.5);
+    noiseBuffer = ctx.createBuffer(1, length, ctx.sampleRate);
+    const data = noiseBuffer.getChannelData(0);
+    for (let i = 0; i < length; i++) data[i] = Math.random() * 2 - 1;
+  }
+  return noiseBuffer;
+}
+
+/** A very short filtered noise burst: the plastic "tick" of a key. */
+function noiseTick(
+  { ctx, out }: { ctx: AudioContext; out: GainNode },
+  delay: number,
+  centerHz: number,
+  q: number,
+  duration: number,
+  peak: number,
+): void {
+  const start = ctx.currentTime + delay;
+  const src = ctx.createBufferSource();
+  src.buffer = getNoise(ctx);
+  const filter = ctx.createBiquadFilter();
+  filter.type = "bandpass";
+  filter.frequency.value = centerHz;
+  filter.Q.value = q;
+  const gain = ctx.createGain();
+  gain.gain.setValueAtTime(0.0001, start);
+  gain.gain.linearRampToValueAtTime(peak, start + 0.001);
+  gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+  src.connect(filter);
+  filter.connect(gain);
+  gain.connect(out);
+  src.onended = () => {
+    src.disconnect();
+    filter.disconnect();
+    gain.disconnect();
+  };
+  src.start(start, Math.random() * 0.4);
+  src.stop(start + duration + 0.02);
+}
+
+/**
+ * A vintage keyboard "clack" for menu buttons (home, restart, next, close,
+ * difficulty). It sounds like a 2000s beige office keyboard: a bright
+ * plastic tick as the key goes down, a hollow low thock as it bottoms out,
+ * and a faint rattle as it springs back.
+ */
+export function playClick(): void {
+  const audio = getAudio();
+  if (!audio) return;
+  try {
+    // Key goes down: bright plastic tick.
+    noiseTick(audio, 0, 3200, 1.2, 0.018, 1.4);
+    // Bottom-out: hollow, boxy body of the keyboard case.
+    note(audio, 190, {
+      type: "triangle",
+      duration: 0.045,
+      peak: 0.9,
+      attack: 0.001,
+      glideTo: 120,
+      lowpass: 1200,
+    });
+    noiseTick(audio, 0.004, 900, 2, 0.035, 1.1);
+    // Spring back: a quieter, higher rattle.
+    noiseTick(audio, 0.055, 4200, 1.5, 0.014, 0.5);
+  } catch {
+    // Ignore.
+  }
+}

@@ -7,7 +7,7 @@
  * rendering, old browsers) and never throws.
  */
 
-type SoundName = "correct" | "wrong" | "sparkle" | "womp" | "star";
+type SoundName = "correct" | "wrong" | "sparkle" | "womp" | "star" | "jingle";
 
 type AudioContextConstructor = typeof AudioContext;
 
@@ -247,6 +247,25 @@ export function playStar(index: number): void {
     });
     // The ding.
     bell(audio, freq, 0.05, 0.45, 0.4);
+  } catch {
+    // Ignore.
+  }
+}
+
+/** A short happy jingle for a finished word: a quick rising run, then a chord. */
+export function playJingle(): void {
+  logSound("jingle");
+  const audio = getAudio();
+  if (!audio) return;
+  try {
+    // C, E, G, then top C.
+    [0, 4, 7, 12].forEach((semitones, i) => {
+      bell(audio, ROOT_HZ * 2 ** (semitones / 12), i * 0.1, 0.22, 0.32);
+    });
+    // The finish: a bright C major chord that rings out softly.
+    [0, 4, 7, 12].forEach((semitones) => {
+      bell(audio, ROOT_HZ * 2 * 2 ** (semitones / 12), 0.42, 0.7, 0.22);
+    });
   } catch {
     // Ignore.
   }

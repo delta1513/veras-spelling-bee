@@ -27,7 +27,8 @@ test.describe("letter feedback", () => {
       "data-filled",
       "true",
     );
-    expect(await soundLog(page)).toEqual(["correct"]);
+    // Easy has one blank, so that letter also finishes the word.
+    expect(await soundLog(page)).toEqual(["correct", "jingle"]);
     // The ghost is gone once it has landed, and the letter then shows.
     await expect(page.getByTestId(`tile-${index}`)).toHaveText(w[index]);
     expect(
@@ -90,7 +91,8 @@ test.describe("letter feedback", () => {
     await expect(page.getByTestId("overlay-success")).toBeVisible();
     const log = await soundLog(page);
     expect(log[0]).toBe("wrong");
-    expect(log.slice(1).every((s) => s === "correct")).toBe(true);
+    expect(log.at(-1)).toBe("jingle");
+    expect(log.slice(1, -1).every((s) => s === "correct")).toBe(true);
     expect(await livesLeft(page)).toBe("3");
   });
 });

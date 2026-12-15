@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { flyLetter } from "@/lib/flyLetter";
 import {
   playCorrect,
+  playJingle,
   playSparkle,
   playWomp,
   playWrong,
@@ -128,6 +129,7 @@ export default function Game({
   useEffect(() => {
     if (state.phase !== "celebrating" && state.phase !== "failing") return;
     const celebrating = state.phase === "celebrating";
+    if (celebrating) playJingle();
     const timer = window.setTimeout(
       () => {
         setState((previous) =>

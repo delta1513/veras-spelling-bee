@@ -5,7 +5,7 @@
  * ourselves means the player sees the same picture everywhere, every time.
  */
 
-import type { CSSProperties } from "react";
+import { useId, type CSSProperties } from "react";
 
 type IconProps = { className?: string; style?: CSSProperties };
 
@@ -352,6 +352,86 @@ export function StarIcon({
       ) : (
         <path d={d} fill="#ebe7df" stroke="#c9c3b6" strokeWidth="1.6" strokeLinejoin="round" />
       )}
+    </svg>
+  );
+}
+
+/**
+ * A honey jar: lid, glass body, and honey that rises from the bottom as `fill`
+ * goes from 0 to 1. A little drip runs down the front, so it reads as honey
+ * even when the jar is nearly empty.
+ */
+export function HoneyJarIcon({
+  fill,
+  className,
+}: IconProps & { fill: number }) {
+  const id = useId();
+  const clip = `${id}-jar`;
+  const BODY_TOP = 22;
+  const BODY_BOTTOM = 68;
+  const level = BODY_BOTTOM - (BODY_BOTTOM - BODY_TOP - 4) * Math.min(1, Math.max(0, fill));
+  const body =
+    "M16 22h32c3 0 5 2 5 5v33c0 5-4 8-9 8H20c-5 0-9-3-9-8V27c0-3 2-5 5-5Z";
+  return (
+    <svg viewBox="0 0 64 80" className={className} aria-hidden="true">
+      <defs>
+        <clipPath id={clip}>
+          <path d={body} />
+        </clipPath>
+      </defs>
+      {/* Glass */}
+      <path d={body} transform="translate(0 0)" fill="#fffdf5" />
+      {/* Honey */}
+      {fill > 0 && (
+        <g clipPath={`url(#${clip})`}>
+          <path
+            d={`M0 ${level + 2} Q8 ${level - 2} 16 ${level + 2} T32 ${level + 2} T48 ${level + 2} T64 ${level + 2} V90 H0Z`}
+            fill="#f2a20c"
+          />
+          <path
+            d={`M0 ${level + 2} Q8 ${level - 2} 16 ${level + 2} T32 ${level + 2} T48 ${level + 2} T64 ${level + 2}`}
+            fill="none"
+            stroke="#ffd966"
+            strokeWidth="2"
+          />
+        </g>
+      )}
+      {/* Shine */}
+      <path
+        d="M17 32v18"
+        stroke="#ffffff"
+        strokeWidth="3.5"
+        strokeLinecap="round"
+        opacity="0.85"
+      />
+      <path d={body} fill="none" stroke="#2b2118" strokeWidth="2.6" strokeLinejoin="round" />
+      {/* Lid */}
+      <rect x="12" y="10" width="40" height="13" rx="4" fill="#ffc83d" stroke="#2b2118" strokeWidth="2.6" />
+      <path d="M18 15h28" stroke="#fff3c4" strokeWidth="2.4" strokeLinecap="round" />
+      {/* Drip off the lid */}
+      <path
+        d="M41 23v8.5a3 3 0 0 0 6 0V23"
+        fill="#f2a20c"
+        stroke="#2b2118"
+        strokeWidth="2.2"
+        strokeLinejoin="round"
+      />
+      <path d="M44 25v6" stroke="#ffd966" strokeWidth="1.6" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+/** A bold white plus: "something new". */
+export function PlusIcon({ className }: IconProps) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} aria-hidden="true">
+      <path
+        d="M12 5v14M5 12h14"
+        fill="none"
+        stroke="#ffffff"
+        strokeWidth="4.5"
+        strokeLinecap="round"
+      />
     </svg>
   );
 }

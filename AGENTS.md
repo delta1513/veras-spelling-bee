@@ -81,11 +81,20 @@ Each word scores the lives the player still holds plus the hints still unused wh
 
 Add `?seed=<number>` to the URL to fix the word order. The tests use it.
 
+## Honey jar
+
+Every word Vera finishes is saved in `localStorage` under the key `vsb-hive-v1`, as `{ counts, seen }`. `counts` is how many times each word was finished. `seen` is the words already shown in the Hive. `lib/hive.ts` holds `recordWord`, `loadHive`, `markSeen`, the `useHive` hook and `MASTERED_AT` (3). It never throws; with no storage it acts as an empty hive. `Game.tsx` calls `recordWord` once as each word is completed.
+
+The start screen has a honey-jar button (`btn-hive`) left of the big bee. Its honey level is collected words divided by all game words (a small sliver once any is collected). When there are words she has not seen yet, the jar wiggles and shows a green "+" badge (`hive-new-badge`).
+
+The jar opens the Hive: a honeycomb of every word in the game, fitted to the screen with no scrolling (8 columns in landscape, 5 in portrait). Cells are flat, not buttons. An empty cell is a light honey well. A collected cell is white with its picture. A mastered cell (finished 3 or more times) is gold with a star in the corner. New pictures pop in one after another with a sparkle, then count as seen. Under reduced motion they show at once and silently. The home button (`btn-hive-home`) goes back to the start screen. Each cell has `data-testid="hive-cell-<word>"` and `data-state="empty|collected|mastered"`.
+
 ## Project layout
 
 - `app/`: Next.js entry files (`page.tsx`, `layout.tsx`, `globals.css`).
-- `components/`: UI parts. `Game.tsx` holds the game logic. `Keyboard.tsx`, `WordDisplay.tsx`, and the overlay files draw the screen. `icons.tsx` holds the icons.
+- `components/`: UI parts. `Game.tsx` holds the game logic. `Keyboard.tsx`, `WordDisplay.tsx`, and the overlay files draw the screen. `icons.tsx` holds the icons. `Landing.tsx` is the start screen with the jar button. `HoneyJar.tsx` draws the jar. `Hive.tsx` is the honeycomb of collected words.
 - `lib/words.ts`: the word list and the difficulty settings.
+- `lib/hive.ts`: the saved collection (honey jar) and its hook.
 - `lib/types.ts`: shared types.
 - `data/pictograms.json`: maps each word to an ARASAAC picture id.
 - `public/pictograms/`: the picture for each word.

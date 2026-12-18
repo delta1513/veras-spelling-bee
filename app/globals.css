@@ -567,6 +567,51 @@ button {
   animation: reveal 0.4s ease-out both;
 }
 
+/* A new word landing in the Hive: grows past full size, then settles. */
+@keyframes cell-pop {
+  0% {
+    transform: scale(0);
+    opacity: 0;
+  }
+  60% {
+    transform: scale(1.18);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+.animate-cell-pop {
+  animation: cell-pop 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+}
+
+/* The honey jar gives a gentle tilt now and then when there is something new. */
+@keyframes jar-wiggle {
+  0%,
+  60%,
+  100% {
+    transform: rotate(0);
+  }
+  68% {
+    transform: rotate(-6deg);
+  }
+  76% {
+    transform: rotate(5deg);
+  }
+  84% {
+    transform: rotate(-3deg);
+  }
+  92% {
+    transform: rotate(2deg);
+  }
+}
+
+.animate-jar-wiggle {
+  animation: jar-wiggle 2.4s ease-in-out infinite;
+}
+
 .animate-star-pop {
   animation: star-pop 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
 }
@@ -578,6 +623,8 @@ button {
   .animate-shake,
   .animate-pop,
   .animate-star-pop,
+  .animate-cell-pop,
+  .animate-jar-wiggle,
   .animate-overlay-fade,
   .animate-overlay-grow,
   .animate-ripple,

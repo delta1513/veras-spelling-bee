@@ -290,3 +290,26 @@ export async function expectInViewport(
 
 /** The ids of every key on the keyboard, a to z. */
 export const KEY_IDS = [...ALPHABET].map((letter) => `key-${letter}`);
+
+/* --------------------------------------------------------------------- hive */
+
+export const HIVE_KEY = "vsb-hive-v1";
+
+/**
+ * Put raw text into the saved hive before the page loads. Pass the string
+ * as-is, so a test can store invalid JSON. Runs on every load of the page.
+ */
+export async function seedHiveRaw(page: Page, raw: string) {
+  await page.addInitScript(
+    ([key, value]) => window.localStorage.setItem(key, value),
+    [HIVE_KEY, raw] as const,
+  );
+}
+
+/** Put a saved hive in place before the page loads. */
+export function seedHive(
+  page: Page,
+  data: { counts: Record<string, number>; seen?: string[] },
+) {
+  return seedHiveRaw(page, JSON.stringify({ seen: [], ...data }));
+}

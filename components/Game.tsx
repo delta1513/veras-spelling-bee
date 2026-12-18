@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { flyLetter } from "@/lib/flyLetter";
+import { recordWord } from "@/lib/hive";
 import {
   playClick,
   playCorrect,
@@ -143,6 +144,13 @@ export default function Game({
     );
     return () => window.clearTimeout(timer);
   }, [state.phase]);
+
+  // Save each finished word to the honey jar, once, as it is completed.
+  const celebratingWord =
+    state.phase === "celebrating" ? state.words[state.wordIndex] : null;
+  useEffect(() => {
+    if (celebratingWord) recordWord(celebratingWord);
+  }, [celebratingWord]);
 
   // The sad trombone plays as the fail overlay appears.
   useEffect(() => {

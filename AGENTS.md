@@ -83,11 +83,11 @@ Add `?seed=<number>` to the URL to fix the word order. The tests use it.
 
 ## Honey jar
 
-Every word Vera finishes is saved in `localStorage` under the key `vsb-hive-v1`, as `{ counts, seen }`. `counts` is how many times each word was finished. `seen` is the words already shown in the Hive. `lib/hive.ts` holds `recordWord`, `loadHive`, `markSeen`, the `useHive` hook and `MASTERED_AT` (3). It never throws; with no storage it acts as an empty hive. `Game.tsx` calls `recordWord` once as each word is completed.
+Every word Vera finishes is saved in `localStorage` under the key `vsb-hive-v1`, as `{ counts, seen, perfect }`. `counts` is how many times each word was finished. `seen` is the words already shown in the Hive. `perfect` is the words she has spelled at least once with no wrong letter (hints do not count as mistakes). `lib/hive.ts` holds `recordWord(word, perfect)`, `loadHive`, `markSeen` and the `useHive` hook. It never throws; with no storage it acts as an empty hive. `Game.tsx` calls `recordWord` once as each word is completed.
 
-The start screen has a honey-jar button (`btn-hive`) left of the big bee. Its honey level is collected words divided by all game words (a small sliver once any is collected). When there are words she has not seen yet, the jar wiggles and shows a green "+" badge (`hive-new-badge`).
+The start screen has a honey-jar button (`btn-hive`) fixed in the bottom-right corner, floating over the page. Its honey level is collected words divided by all game words (a small sliver once any is collected). When there are words she has not seen yet, the jar wiggles and shows a green "+" badge (`hive-new-badge`).
 
-The jar opens the Hive: a honeycomb of every word in the game, fitted to the screen with no scrolling (8 columns in landscape, 5 in portrait). Cells are flat, not buttons. An empty cell is a light honey well. A collected cell is white with its picture. A mastered cell (finished 3 or more times) is gold with a star in the corner. New pictures pop in one after another with a sparkle, then count as seen. Under reduced motion they show at once and silently. The home button (`btn-hive-home`) goes back to the start screen. Each cell has `data-testid="hive-cell-<word>"` and `data-state="empty|collected|mastered"`.
+The jar opens the Hive: a honeycomb of every word in the game, fitted to the screen with no scrolling (8 columns in landscape, 5 in portrait). Cells are flat, not buttons. An empty cell is a light honey well. A collected cell is white with its picture. A perfected cell (spelled once with no wrong letter) is gold with a star in the corner. New pictures pop in one after another with a sparkle, then count as seen. Under reduced motion they show at once and silently. The home button (`btn-hive-home`) goes back to the start screen. Each cell has `data-testid="hive-cell-<word>"` and `data-state="empty|collected|perfected"`.
 
 ## Project layout
 

@@ -6,9 +6,6 @@ export const ALL_GAME_WORDS: readonly string[] = [
   ...new Set(Object.values(DIFFICULTIES).flatMap((config) => config.words)),
 ].sort();
 
-/** A word finished this many times is "mastered" and gets a gold cell. */
-export const MASTERED_AT = 3;
-
 const STORAGE_KEY = "vsb-hive-v1";
 
 export interface HiveData {
@@ -16,9 +13,11 @@ export interface HiveData {
   counts: Record<string, number>;
   /** Words already shown in the Hive, so the rest are "new". */
   seen: string[];
+  /** Words spelled at least once with no wrong letter: a gold cell. */
+  perfect: string[];
 }
 
-const EMPTY: HiveData = { counts: {}, seen: [] };
+const EMPTY: HiveData = { counts: {}, seen: [], perfect: [] };
 
 function parse(raw: string | null): HiveData {
   if (!raw) return EMPTY;
@@ -36,7 +35,11 @@ function parse(raw: string | null): HiveData {
       data && Array.isArray(data.seen)
         ? data.seen.filter((word): word is string => typeof word === "string")
         : [];
-    return { counts, seen };
+    const perfect =
+      data && Array.isArray(data.perfect)
+        ? data.perfect.filter((word): word is string => typeof word === "string")
+        : [];
+    return { counts, seen, perfect };
   } catch {
     return EMPTY;
   }
@@ -78,13 +81,17 @@ function notify() {
   listeners.forEach((listener) => listener());
 }
 
-/** Save one finished word. */
-export function recordWord(word: string): void {
+/** Save one finished word. `perfect` means no wrong letter was typed. */
+export function recordWord(word: string, perfect: boolean): void {
   if (typeof window === "undefined") return;
   const data = loadHive();
   write({
     counts: { ...data.counts, [word]: (data.counts[word] ?? 0) + 1 },
     seen: data.seen,
+    perfect:
+      perfect && !data.perfect.includes(word)
+        ? [...data.perfect, word]
+        : data.perfect,
   });
   notify();
 }
@@ -95,7 +102,10 @@ export function markSeen(): void {
   const data = loadHive();
   const collected = Object.keys(data.counts);
   if (collected.every((word) => data.seen.includes(word))) return;
-  write({ counts: data.counts, seen: [...new Set([...data.seen, ...collected])] });
+  write({
+    ...data,
+    seen: [...new Set([...data.seen, ...collected])],
+  });
   notify();
 }
 

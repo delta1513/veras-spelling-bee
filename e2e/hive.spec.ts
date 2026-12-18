@@ -8,6 +8,7 @@ import {
   seedHiveRaw,
   fillBlanks,
   start,
+  wrongLetterFor,
 } from "./helpers";
 
 const cell = (page: Page, word: string) => page.getByTestId(`hive-cell-${word}`);
@@ -15,9 +16,13 @@ const openHive = (page: Page) => page.getByTestId("btn-hive").click();
 const goHome = (page: Page) => page.getByTestId("btn-hive-home").click();
 
 /** Finish one word of an Easy round, return it, and go back to the start screen. */
-async function collectOneWord(page: Page): Promise<string> {
+async function collectOneWord(
+  page: Page,
+  { mistake = false } = {},
+): Promise<string> {
   await start(page, "easy");
   const word = await currentWord(page);
+  if (mistake) await page.getByTestId(`key-${wrongLetterFor(word)}`).click();
   // The word is saved as soon as it is finished; home is still reachable
   // before the end-of-word overlay arrives.
   await fillBlanks(page);
@@ -51,13 +56,19 @@ test.describe("honey jar and hive", () => {
     await expect(page.getByTestId("hive-new-badge")).toBeVisible();
 
     await openHive(page);
-    await expect(cell(page, word)).toHaveAttribute("data-state", "collected");
+    await expect(cell(page, word)).toHaveAttribute("data-state", "perfected");
     await expect(cell(page, word)).toHaveAttribute("data-new", "true");
     // Let the pop-in finish so the word counts as seen.
     await page.clock.fastForward(2000);
     await goHome(page);
     await expect(page.getByTestId("btn-hive")).toHaveAttribute("data-new", "false");
     await expect(page.getByTestId("hive-new-badge")).toHaveCount(0);
+  });
+
+  test("a word with a wrong letter is collected but not gold", async ({ page }) => {
+    const word = await collectOneWord(page, { mistake: true });
+    await openHive(page);
+    await expect(cell(page, word)).toHaveAttribute("data-state", "collected");
   });
 
   test("the collected word survives a reload", async ({ page }) => {
@@ -69,19 +80,20 @@ test.describe("honey jar and hive", () => {
     await page.reload();
     await expect(page.getByTestId("btn-hive")).toHaveAttribute("data-new", "false");
     await openHive(page);
-    await expect(cell(page, word)).toHaveAttribute("data-state", "collected");
+    await expect(cell(page, word)).toHaveAttribute("data-state", "perfected");
     await expect(cell(page, word)).not.toHaveAttribute("data-new", "true");
   });
 
-  test("a word finished three times is mastered", async ({ page }) => {
-    const [mastered, once, none] = ALL_GAME_WORDS;
+  test("a word spelled with no mistakes is perfected", async ({ page }) => {
+    const [perfected, once, none] = ALL_GAME_WORDS;
     await seedHive(page, {
-      counts: { [mastered]: 3, [once]: 1 },
-      seen: [mastered, once],
+      counts: { [perfected]: 1, [once]: 5 },
+      seen: [perfected, once],
+      perfect: [perfected],
     });
     await page.goto("/");
     await openHive(page);
-    await expect(cell(page, mastered)).toHaveAttribute("data-state", "mastered");
+    await expect(cell(page, perfected)).toHaveAttribute("data-state", "perfected");
     await expect(cell(page, once)).toHaveAttribute("data-state", "collected");
     await expect(cell(page, none)).toHaveAttribute("data-state", "empty");
   });

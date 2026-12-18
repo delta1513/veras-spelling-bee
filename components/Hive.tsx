@@ -3,7 +3,6 @@
 import { useEffect, useRef, useState } from "react";
 import {
   ALL_GAME_WORDS,
-  MASTERED_AT,
   loadHive,
   markSeen,
   newWords,
@@ -130,7 +129,11 @@ export default function Hive({ onHome }: { onHome: () => void }) {
         {ALL_GAME_WORDS.map((word, index) => {
           const count = data.counts[word] ?? 0;
           const state =
-            count >= MASTERED_AT ? "mastered" : count > 0 ? "collected" : "empty";
+            count === 0
+              ? "empty"
+              : data.perfect.includes(word)
+                ? "perfected"
+                : "collected";
           const newIndex = fresh.indexOf(word);
           const isNew = newIndex !== -1;
           const row = Math.floor(index / cols);
@@ -160,8 +163,8 @@ export default function Hive({ onHome }: { onHome: () => void }) {
                   }
                 >
                   <Hex
-                    edge={state === "mastered" ? "#b07a0a" : "#d9a11e"}
-                    fill={state === "mastered" ? "#ffd04d" : "#ffffff"}
+                    edge={state === "perfected" ? "#b07a0a" : "#d9a11e"}
+                    fill={state === "perfected" ? "#ffd04d" : "#ffffff"}
                   />
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
@@ -177,7 +180,7 @@ export default function Hive({ onHome }: { onHome: () => void }) {
                       height: "56%",
                     }}
                   />
-                  {state === "mastered" && (
+                  {state === "perfected" && (
                     <span
                       className="absolute drop-shadow-sm"
                       style={{ right: "10%", top: "4%", width: "38%", height: "33%" }}

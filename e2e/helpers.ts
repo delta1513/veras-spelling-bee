@@ -309,7 +309,7 @@ export async function seedHiveRaw(page: Page, raw: string) {
 /** Put a saved hive in place before the page loads. */
 export function seedHive(
   page: Page,
-  data: { counts: Record<string, number>; seen?: string[] },
+  data: { counts: Record<string, number>; seen?: string[]; perfect?: string[] },
 ) {
-  return seedHiveRaw(page, JSON.stringify({ seen: [], ...data }));
+  return seedHiveRaw(page, JSON.stringify({ seen: [], perfect: [], ...data }));
 }

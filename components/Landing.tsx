@@ -60,42 +60,15 @@ export default function Landing({
         />
       </h1>
 
-      <div className="flex items-center justify-center gap-8 roomy:gap-12 spacious:gap-10">
-        <button
-          type="button"
-          onClick={() => {
-            playClick();
-            onHive();
-          }}
-          data-testid="btn-hive"
-          aria-label="hive"
-          data-new={hasNew ? "true" : "false"}
-          className={`pressable relative flex h-24 w-24 items-center justify-center rounded-3xl bg-[color:var(--color-honey-light)] [--pressable-edge:var(--color-honey-edge)] roomy:h-36 roomy:w-36 spacious:h-28 spacious:w-28 ${hasNew ? "animate-jar-wiggle" : ""}`}
-        >
-          <HoneyJar
-            fill={fill}
-            className="h-[4.5rem] w-[4.5rem] roomy:h-28 roomy:w-28 spacious:h-[5.25rem] spacious:w-[5.25rem]"
-          />
-          {hasNew && (
-            <span
-              data-testid="hive-new-badge"
-              className="absolute -right-2 -top-2 flex h-9 w-9 items-center justify-center rounded-full border-2 border-white bg-[color:var(--color-go)] shadow-md roomy:h-12 roomy:w-12"
-            >
-              <PlusIcon className="h-5 w-5 roomy:h-7 roomy:w-7" />
-            </span>
-          )}
-        </button>
-
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src="/pictograms/bee.png"
-          alt="Bee"
-          width={160}
-          height={160}
-          className="h-36 w-36 object-contain drop-shadow-sm roomy:h-48 roomy:w-48 spacious:h-28 spacious:w-28"
-          data-testid="landing-bee"
-        />
-      </div>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src="/pictograms/bee.png"
+        alt="Bee"
+        width={160}
+        height={160}
+        className="h-36 w-36 object-contain drop-shadow-sm roomy:h-48 roomy:w-48 spacious:h-28 spacious:w-28"
+        data-testid="landing-bee"
+      />
 
       <div className="flex w-full flex-col gap-3">
         {DIFFICULTY_ORDER.map((difficulty) => {
@@ -128,7 +101,33 @@ export default function Landing({
         })}
       </div>
 
-      <p className="mt-auto pt-4 text-center text-[10px] leading-snug text-[color:var(--color-ink)]/50">
+      {/* Floats in the bottom-right corner, over the page. */}
+      <button
+        type="button"
+        onClick={() => {
+          playClick();
+          onHive();
+        }}
+        data-testid="btn-hive"
+        aria-label="hive"
+        data-new={hasNew ? "true" : "false"}
+        className={`pressable fixed bottom-4 right-4 z-20 flex h-24 w-24 items-center justify-center rounded-3xl bg-[color:var(--color-honey-light)] [--pressable-edge:var(--color-honey-edge)] roomy:bottom-6 roomy:right-6 roomy:h-36 roomy:w-36 spacious:h-28 spacious:w-28 ${hasNew ? "animate-jar-wiggle" : ""}`}
+      >
+        <HoneyJar
+          fill={fill}
+          className="h-[4.5rem] w-[4.5rem] roomy:h-28 roomy:w-28 spacious:h-[5.25rem] spacious:w-[5.25rem]"
+        />
+        {hasNew && (
+          <span
+            data-testid="hive-new-badge"
+            className="absolute -right-2 -top-2 flex h-9 w-9 items-center justify-center rounded-full border-2 border-white bg-[color:var(--color-go)] shadow-md roomy:h-12 roomy:w-12"
+          >
+            <PlusIcon className="h-5 w-5 roomy:h-7 roomy:w-7" />
+          </span>
+        )}
+      </button>
+
+      <p className="mt-auto pr-24 pt-4 text-center roomy:pr-0 text-[10px] leading-snug text-[color:var(--color-ink)]/50">
         Pictograms by Sergio Palao for ARASAAC (arasaac.org), owned by Gobierno
         de Aragón, licensed CC BY-NC-SA.
       </p>

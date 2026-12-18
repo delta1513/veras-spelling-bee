@@ -146,10 +146,14 @@ export default function Game({
   }, [state.phase]);
 
   // Save each finished word to the honey jar, once, as it is completed.
+  // A word with no wrong letter is "perfect" and turns gold in the hive.
   const celebratingWord =
     state.phase === "celebrating" ? state.words[state.wordIndex] : null;
+  const perfect = state.wrongLetters.length === 0;
   useEffect(() => {
-    if (celebratingWord) recordWord(celebratingWord);
+    if (celebratingWord) recordWord(celebratingWord, perfect);
+    // Only the moment the word is finished counts.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [celebratingWord]);
 
   // The sad trombone plays as the fail overlay appears.

@@ -266,9 +266,11 @@ test("the same seed replays the same word order", async ({ page }) => {
 });
 
 test("word order is shuffled between rounds", async ({ page }) => {
-  // Expert draws from all the words, so an unshuffled round would be the first
-  // ROUND_SIZE of the alphabetical list.
-  const alphabetical = [...DIFFICULTIES.expert.words].slice(0, ROUND_SIZE);
+  // Expert draws from all the words, so an unshuffled round would start with
+  // the alphabetical list. The first few words are enough to tell, and reduced
+  // motion skips the overlay animations so the next button is there at once.
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  const alphabetical = [...DIFFICULTIES.expert.words].slice(0, 3);
   const orders: string[][] = [];
 
   for (const seed of [11, 22, 33]) {

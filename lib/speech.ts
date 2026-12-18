@@ -10,6 +10,8 @@ import {
 
 /** Slow and steady, so each letter is easy to catch. */
 const RATE = 0.5;
+/** A whole word is easier to follow a little faster than a lone letter. */
+const WORD_RATE = 0.65;
 const PITCH = 1;
 /** In case a browser never reports the end of an utterance. */
 const MAX_SPEAKING_MS = 4000;
@@ -41,6 +43,15 @@ function pickVoice(): SpeechSynthesisVoice | undefined {
 
 /** Speak a single letter aloud, and report while it is being spoken. */
 export function useSpeakLetter() {
+  return useSpeech(RATE);
+}
+
+/** Speak a whole word aloud, and report while it is being spoken. */
+export function useSpeakWord() {
+  return useSpeech(WORD_RATE);
+}
+
+function useSpeech(rate: number) {
   const supported = useSyncExternalStore(subscribe, isSupported, () => false);
   const [speaking, setSpeaking] = useState(false);
   // Chrome can drop an utterance that nothing references before it ends.
@@ -66,14 +77,14 @@ export function useSpeakLetter() {
   }, [supported]);
 
   const speak = useCallback(
-    (letter: string) => {
+    (text: string) => {
       if (!supported) return;
       const synth = window.speechSynthesis;
       synth.cancel();
       window.clearTimeout(fallback.current);
 
       // Lower case: some voices read a capital as "capital A".
-      const next = new SpeechSynthesisUtterance(letter.toLowerCase());
+      const next = new SpeechSynthesisUtterance(text.toLowerCase());
       const voice = pickVoice();
       if (voice) {
         next.voice = voice;
@@ -81,7 +92,7 @@ export function useSpeakLetter() {
       } else {
         next.lang = "en-AU";
       }
-      next.rate = RATE;
+      next.rate = rate;
       next.pitch = PITCH;
 
       const done = () => {
@@ -98,7 +109,7 @@ export function useSpeakLetter() {
       fallback.current = window.setTimeout(done, MAX_SPEAKING_MS);
       synth.speak(next);
     },
-    [supported],
+    [supported, rate],
   );
 
   return { supported, speaking, speak, stop };

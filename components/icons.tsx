@@ -435,3 +435,18 @@ export function PlusIcon({ className }: IconProps) {
     </svg>
   );
 }
+
+/** Dark cross: "close". */
+export function CloseIcon({ className }: IconProps) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} aria-hidden="true">
+      <path
+        d="m6 6 12 12M18 6 6 18"
+        fill="none"
+        stroke="#2b2118"
+        strokeWidth="4"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}

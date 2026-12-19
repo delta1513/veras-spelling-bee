@@ -623,6 +623,20 @@ button {
   animation: backdrop-in 0.3s ease-out both;
 }
 
+/* The scraggly heart in the About note: breathes while rocking. */
+@keyframes heart-rock {
+  0%, 100% {
+    transform: rotate(-9deg) scale(1);
+  }
+  50% {
+    transform: rotate(9deg) scale(1.18);
+  }
+}
+
+.animate-heart-rock {
+  animation: heart-rock 2.2s ease-in-out infinite;
+}
+
 .animate-jar-wiggle {
   animation: jar-wiggle 2.4s ease-in-out infinite;
 }
@@ -641,6 +655,7 @@ button {
   .animate-cell-pop,
   .animate-backdrop,
   .animate-jar-wiggle,
+  .animate-heart-rock,
   .animate-overlay-fade,
   .animate-overlay-grow,
   .animate-ripple,

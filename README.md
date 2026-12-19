@@ -55,7 +55,8 @@ build. `data/pictograms.json` maps each word to its ARASAAC id.
 
 Pictograms are the property of the Government of Aragón and have been created by
 Sergio Palao for ARASAAC (<http://arasaac.org>), which distributes them under
-Creative Commons BY-NC-SA licence.
+Creative Commons BY-NC-SA licence. The credit is shown in the About note on the
+start screen (the blue question mark).
 
 ## Not in this version
 

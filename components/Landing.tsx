@@ -23,9 +23,11 @@ export const LEVEL_STYLES: Record<Difficulty, { bees: number; className: string;
 export default function Landing({
   onStart,
   onHive,
+  onAbout,
 }: {
   onStart: (difficulty: Difficulty) => void;
   onHive: () => void;
+  onAbout: () => void;
 }) {
   const hive = useHive();
   const collected = collectedCount(hive);
@@ -92,6 +94,28 @@ export default function Landing({
         })}
       </div>
 
+      {/* The blue question mark floats in the bottom-left corner, opposite the jar. */}
+      <button
+        type="button"
+        onClick={() => {
+          playClick();
+          onAbout();
+        }}
+        data-testid="btn-about"
+        aria-label="about"
+        style={{ "--scrap-edge": "var(--color-honey-edge)", "--scrap-tilt": "2deg" } as CSSProperties}
+        className="scrap-btn fixed bottom-5 left-4 z-20 flex h-24 w-24 items-center justify-center bg-[color:var(--color-honey-light)] roomy:bottom-6 roomy:left-6 roomy:h-36 roomy:w-36 spacious:h-28 spacious:w-28"
+      >
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/icons/about.svg"
+          alt=""
+          width={72}
+          height={72}
+          className="h-[4.5rem] w-[4.5rem] roomy:h-28 roomy:w-28 spacious:h-[5.25rem] spacious:w-[5.25rem]"
+        />
+      </button>
+
       {/* Floats in the bottom-right corner, over the page. */}
       <button
         type="button"
@@ -118,11 +142,6 @@ export default function Landing({
           </span>
         )}
       </button>
-
-      <p className="mt-auto pr-24 pt-4 text-center roomy:pr-0 text-[10px] leading-snug text-[color:var(--color-ink)]/50">
-        Pictograms by Sergio Palao for ARASAAC (arasaac.org), owned by Gobierno
-        de Aragón, licensed CC BY-NC-SA.
-      </p>
     </main>
   );
 }

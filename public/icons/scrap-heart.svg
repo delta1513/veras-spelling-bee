@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100">
+  <defs>
+    <filter id="sheart-scrawl" x="-10%" y="-10%" width="120%" height="120%">
+      <feTurbulence type="turbulence" baseFrequency="0.06" numOctaves="2" seed="11" result="sheart-n"/>
+      <feDisplacementMap in="SourceGraphic" in2="sheart-n" scale="3.5" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+  </defs>
+  <g filter="url(#sheart-scrawl)" stroke-linejoin="round" stroke-linecap="round" fill="none">
+    <path d="M50,88 C32,76 9,59 11,38 C12,22 31,13 42,23 C46,26 48,30 50,34 C54,26 62,16 75,18 C89,21 92,37 88,50 C84,65 67,77 50,88 Z" fill="#e0393e"/>
+    <!-- pink patch -->
+    <path d="M22,34 C23,27 30,24 36,28" stroke="#ff9aa6" stroke-width="5"/>
+    <!-- hatch scribbles -->
+    <path d="M44,50 L58,42 L50,56 L66,46 L56,62 L70,54" stroke="#a82229" stroke-width="2.8"/>
+    <path d="M32,56 L40,64 L34,66 L44,74" stroke="#a82229" stroke-width="2.8"/>
+    <!-- highlight scribble -->
+    <path d="M24,44 Q22,38 26,33 Q29,30 33,31 M27,41 Q29,36 33,35" stroke="#ffd0d6" stroke-width="3.2"/>
+    <!-- messy outline, two passes with overshoot -->
+    <path d="M52,91 C34,78 7,60 9,38 C10,20 31,11 43,22 C46,25 48,29 51,35 C55,26 63,14 77,17 C92,21 94,38 90,52 C85,67 68,79 49,89" stroke="#3f3f47" stroke-width="4.8"/>
+    <path d="M47,82 C60,76 80,64 86,50 M45,24 L40,17 M52,36 L58,28" stroke="#3f3f47" stroke-width="2.6"/>
+    <path d="M14,34 C13,24 22,17 33,16" stroke="#3f3f47" stroke-width="2.4"/>
+  </g>
+</svg>

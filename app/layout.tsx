@@ -10,6 +10,14 @@ const nunito = localFont({
   display: "swap",
 });
 
+// The handwriting font for the About note. Self-hosted for the same reason.
+const gloria = localFont({
+  src: "./fonts/gloria-hallelujah.ttf",
+  weight: "400",
+  variable: "--font-gloria",
+  display: "swap",
+});
+
 export const metadata: Metadata = {
   title: "Vera's Spelling Bee",
   description: "A picture-led spelling game.",
@@ -29,7 +37,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={nunito.variable}>
+    <html lang="en" className={`${nunito.variable} ${gloria.variable}`}>
       <body className="min-h-dvh">{children}</body>
     </html>
   );

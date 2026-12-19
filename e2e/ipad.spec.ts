@@ -22,7 +22,7 @@ test("an iPad plays a whole Easy round, every screen fits, and earns 3 stars", a
   // Landing: the four difficulties, the way home for the rest of the game.
   await expectNoScroll(page);
   await expectInViewport(page, [
-    "landing-bee",
+    "landing-logo",
     "difficulty-easy",
     "difficulty-medium",
     "difficulty-hard",

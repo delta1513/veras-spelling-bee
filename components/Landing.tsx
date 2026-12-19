@@ -60,16 +60,6 @@ export default function Landing({
         />
       </h1>
 
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
-        src="/pictograms/bee.png"
-        alt="Bee"
-        width={160}
-        height={160}
-        className="h-36 w-36 object-contain drop-shadow-sm roomy:h-48 roomy:w-48 spacious:h-28 spacious:w-28"
-        data-testid="landing-bee"
-      />
-
       <div className="flex w-full flex-col gap-3">
         {DIFFICULTY_ORDER.map((difficulty) => {
           const { bees, className } = LEVEL_STYLES[difficulty];
@@ -89,7 +79,7 @@ export default function Landing({
                 /* eslint-disable-next-line @next/next/no-img-element */
                 <img
                   key={i}
-                  src="/pictograms/bee.png"
+                  src="/icons/bee.svg"
                   alt=""
                   width={52}
                   height={52}

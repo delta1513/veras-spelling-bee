@@ -35,7 +35,7 @@ test("landing shows four difficulties and starts the game immediately", async ({
   for (const difficulty of ["easy", "medium", "hard", "expert"] as const) {
     await expect(page.getByTestId(`difficulty-${difficulty}`)).toBeVisible();
   }
-  await expect(page.getByTestId("landing-bee")).toBeVisible();
+  await expect(page.getByTestId("landing-logo")).toBeVisible();
 
   await page.getByTestId("difficulty-easy").click();
   await expect(page.getByTestId("word-image")).toBeVisible();

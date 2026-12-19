@@ -357,9 +357,9 @@ export function StarIcon({
 }
 
 /**
- * A honey jar: lid, glass body, and honey that rises from the bottom as `fill`
- * goes from 0 to 1. A little drip runs down the front, so it reads as honey
- * even when the jar is nearly empty.
+ * A honey jar in the hand-drawn scrapbook style: wobbly charcoal outline, glass
+ * body, honey that rises with `fill` (0 = empty glass, 1 = full), a honey-yellow
+ * lid and a drip over the lid edge. A little honey always shows once `fill > 0`.
  */
 export function HoneyJarIcon({
   fill,
@@ -367,56 +367,59 @@ export function HoneyJarIcon({
 }: IconProps & { fill: number }) {
   const id = useId();
   const clip = `${id}-jar`;
-  const BODY_TOP = 22;
-  const BODY_BOTTOM = 68;
-  const level = BODY_BOTTOM - (BODY_BOTTOM - BODY_TOP - 4) * Math.min(1, Math.max(0, fill));
+  const scrawl = `${id}-scrawl`;
+  const INK = "#46464e";
+  const f = Math.min(1, Math.max(0, fill));
+  const level = 92 - 56 * (f > 0 ? Math.max(f, 0.17) : 0);
   const body =
-    "M16 22h32c3 0 5 2 5 5v33c0 5-4 8-9 8H20c-5 0-9-3-9-8V27c0-3 2-5 5-5Z";
+    "M28 27C23 31 14 34 14 46L13 80C13 88 18 92 26 92L75 91C83 91 87 87 87 79L86 46C86 34 77 31 72 27Z";
+  const wave = `M0 ${level + 2.5}Q12 ${level - 2.5} 25 ${level + 2.5}T50 ${level + 2.5}T75 ${level + 2.5}T100 ${level + 2.5}`;
   return (
-    <svg viewBox="0 0 64 80" className={className} aria-hidden="true">
+    <svg viewBox="0 0 100 100" className={className} aria-hidden="true">
       <defs>
+        <filter id={scrawl} x="-8%" y="-8%" width="116%" height="116%">
+          <feTurbulence type="turbulence" baseFrequency="0.05" numOctaves="2" seed="9" />
+          <feDisplacementMap in="SourceGraphic" scale="3" xChannelSelector="R" yChannelSelector="G" />
+        </filter>
         <clipPath id={clip}>
           <path d={body} />
         </clipPath>
       </defs>
-      {/* Glass */}
-      <path d={body} transform="translate(0 0)" fill="#fffdf5" />
-      {/* Honey */}
-      {fill > 0 && (
-        <g clipPath={`url(#${clip})`}>
-          <path
-            d={`M0 ${level + 2} Q8 ${level - 2} 16 ${level + 2} T32 ${level + 2} T48 ${level + 2} T64 ${level + 2} V90 H0Z`}
-            fill="#f2a20c"
-          />
-          <path
-            d={`M0 ${level + 2} Q8 ${level - 2} 16 ${level + 2} T32 ${level + 2} T48 ${level + 2} T64 ${level + 2}`}
-            fill="none"
-            stroke="#ffd966"
-            strokeWidth="2"
-          />
-        </g>
-      )}
-      {/* Shine */}
-      <path
-        d="M17 32v18"
-        stroke="#ffffff"
-        strokeWidth="3.5"
-        strokeLinecap="round"
-        opacity="0.85"
-      />
-      <path d={body} fill="none" stroke="#2b2118" strokeWidth="2.6" strokeLinejoin="round" />
-      {/* Lid */}
-      <rect x="12" y="10" width="40" height="13" rx="4" fill="#ffc83d" stroke="#2b2118" strokeWidth="2.6" />
-      <path d="M18 15h28" stroke="#fff3c4" strokeWidth="2.4" strokeLinecap="round" />
-      {/* Drip off the lid */}
-      <path
-        d="M41 23v8.5a3 3 0 0 0 6 0V23"
-        fill="#f2a20c"
-        stroke="#2b2118"
-        strokeWidth="2.2"
+      <g
+        filter={`url(#${scrawl})`}
         strokeLinejoin="round"
-      />
-      <path d="M44 25v6" stroke="#ffd966" strokeWidth="1.6" strokeLinecap="round" />
+        strokeLinecap="round"
+      >
+        {/* Glass */}
+        <path d={body} fill="#fffaf0" />
+        {/* Honey */}
+        {f > 0 && (
+          <g clipPath={`url(#${clip})`}>
+            <path d={`${wave}V100H0Z`} fill="#f2a20c" />
+            <path d={wave} fill="none" stroke="#ffd966" strokeWidth="3.5" />
+          </g>
+        )}
+        {/* Glass shine scribble */}
+        <path d="M23 50Q21 60 23 72" fill="none" stroke="#fff" strokeWidth="5" opacity="0.9" />
+        <path d="M23 78v2" fill="none" stroke="#fff" strokeWidth="5" opacity="0.9" />
+        <path d={body} fill="none" stroke={INK} strokeWidth="4.5" />
+        {/* Lid */}
+        <path
+          d="M22 24C22 18 22 12 28 11L70 10C76 10 78 13 78 18L79 24C79 28 76 30 71 30L28 29C24 29 22 28 22 24Z"
+          fill="#ffc83d"
+          stroke={INK}
+          strokeWidth="4.5"
+        />
+        <path d="M32 16v8M42 15v9M52 15v9M62 15v8" fill="none" stroke="#f2a20c" strokeWidth="3" />
+        {/* Drip over the lid edge */}
+        <path
+          d="M60 29V42C59 53 77 53 76 42V29"
+          fill="#f2a20c"
+          stroke={INK}
+          strokeWidth="4"
+        />
+        <path d="M65 34v9" fill="none" stroke="#ffd966" strokeWidth="2.5" />
+      </g>
     </svg>
   );
 }

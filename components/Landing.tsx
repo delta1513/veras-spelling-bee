@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, type CSSProperties } from "react";
 import { playClick } from "@/lib/sounds";
 import type { Difficulty } from "@/lib/types";
 import HiveBackground from "./HiveBackground";
@@ -13,11 +13,11 @@ import { PlusIcon } from "./icons";
  * Difficulty is communicated by colour and by how many bees are on the button.
  * The words are there for whoever is helping, not for the player.
  */
-export const LEVEL_STYLES: Record<Difficulty, { bees: number; className: string }> = {
-  easy: { bees: 1, className: "bg-[#5ec46f] border-[#3f9c50]" },
-  medium: { bees: 2, className: "bg-[#ffc83d] border-[#d9a11e]" },
-  hard: { bees: 3, className: "bg-[#f28c28] border-[#c96f14]" },
-  expert: { bees: 4, className: "bg-[#e05252] border-[#b73b3b]" },
+export const LEVEL_STYLES: Record<Difficulty, { bees: number; className: string; edge: string; tilt: string }> = {
+  easy: { bees: 1, className: "bg-[#5ec46f] border-[#3f9c50]", edge: "#3f9c50", tilt: "-0.6deg" },
+  medium: { bees: 2, className: "bg-[#ffc83d] border-[#d9a11e]", edge: "#d9a11e", tilt: "0.5deg" },
+  hard: { bees: 3, className: "bg-[#f28c28] border-[#c96f14]", edge: "#c96f14", tilt: "-0.4deg" },
+  expert: { bees: 4, className: "bg-[#e05252] border-[#b73b3b]", edge: "#b73b3b", tilt: "0.6deg" },
 };
 
 export default function Landing({
@@ -60,19 +60,9 @@ export default function Landing({
         />
       </h1>
 
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
-        src="/pictograms/bee.png"
-        alt="Bee"
-        width={160}
-        height={160}
-        className="h-36 w-36 object-contain drop-shadow-sm roomy:h-48 roomy:w-48 spacious:h-28 spacious:w-28"
-        data-testid="landing-bee"
-      />
-
-      <div className="flex w-full flex-col gap-3">
+      <div className="flex w-full flex-col gap-5 roomy:gap-6">
         {DIFFICULTY_ORDER.map((difficulty) => {
-          const { bees, className } = LEVEL_STYLES[difficulty];
+          const { bees, className, edge, tilt } = LEVEL_STYLES[difficulty];
           return (
             <button
               key={difficulty}
@@ -83,13 +73,14 @@ export default function Landing({
               }}
               data-testid={`difficulty-${difficulty}`}
               aria-label={difficulty}
-              className={`flex min-h-20 items-center justify-center gap-2 rounded-3xl border-b-8 px-4 text-4xl shadow-md active:translate-y-1 active:border-b-4 roomy:min-h-28 roomy:gap-4 spacious:min-h-[5.5rem] ${className}`}
+              style={{ "--scrap-edge": edge, "--scrap-tilt": tilt } as CSSProperties}
+              className={`scrap-btn relative flex min-h-20 items-center justify-center gap-2 px-4 text-4xl roomy:min-h-28 roomy:gap-4 spacious:min-h-[5.5rem] ${className}`}
             >
               {Array.from({ length: bees }, (_, i) => (
                 /* eslint-disable-next-line @next/next/no-img-element */
                 <img
                   key={i}
-                  src="/pictograms/bee.png"
+                  src="/icons/bee.svg"
                   alt=""
                   width={52}
                   height={52}
@@ -111,7 +102,8 @@ export default function Landing({
         data-testid="btn-hive"
         aria-label="hive"
         data-new={hasNew ? "true" : "false"}
-        className={`pressable fixed bottom-4 right-4 z-20 flex h-24 w-24 items-center justify-center rounded-3xl bg-[color:var(--color-honey-light)] [--pressable-edge:var(--color-honey-edge)] roomy:bottom-6 roomy:right-6 roomy:h-36 roomy:w-36 spacious:h-28 spacious:w-28 ${hasNew ? "animate-jar-wiggle" : ""}`}
+        style={{ "--scrap-edge": "var(--color-honey-edge)", "--scrap-tilt": "-2deg" } as CSSProperties}
+        className={`scrap-btn fixed bottom-5 right-4 z-20 flex h-24 w-24 items-center justify-center bg-[color:var(--color-honey-light)] roomy:bottom-6 roomy:right-6 roomy:h-36 roomy:w-36 spacious:h-28 spacious:w-28 ${hasNew ? "animate-jar-wiggle" : ""}`}
       >
         <HoneyJar
           fill={fill}

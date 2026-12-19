@@ -661,3 +661,44 @@ button {
     transition: none;
   }
 }
+
+/*
+ * Scrapbook button: the look of the logo. A thick charcoal marker outline
+ * with uneven corners, a thick coloured edge underneath (also outlined),
+ * paper grain and a highlight scribble. Set --scrap-edge for the edge colour.
+ * Unlayered, so it beats any Tailwind border colour on the same element.
+ * The element must be positioned (relative or fixed) for the scribble.
+ */
+.scrap-btn {
+  border: 3.5px solid #3f3f47;
+  border-radius: 30px 38px 28px 34px / 34px 28px 38px 30px;
+  box-shadow:
+    0 7px 0 0 var(--scrap-edge, #c9a95a),
+    0 7px 0 3.5px #3f3f47,
+    0 12px 14px 2px rgb(90 67 32 / 0.25);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' seed='3'/%3E%3CfeColorMatrix values='0 0 0 0 0.35 0 0 0 0 0.27 0 0 0 0 0.15 0 0 0 0.22 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23g)'/%3E%3C/svg%3E");
+  transform: rotate(var(--scrap-tilt, 0deg));
+  transition: transform 70ms, box-shadow 70ms;
+}
+
+/* Highlight scribble along the top, like the logo's shine. */
+.scrap-btn::after {
+  content: "";
+  position: absolute;
+  top: 7px;
+  left: 6%;
+  width: 22%;
+  height: 7px;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.55);
+  transform: rotate(-1.5deg);
+  pointer-events: none;
+}
+
+.scrap-btn:active:not(:disabled) {
+  transform: rotate(var(--scrap-tilt, 0deg)) translateY(5px);
+  box-shadow:
+    0 2px 0 0 var(--scrap-edge, #c9a95a),
+    0 2px 0 3.5px #3f3f47,
+    0 4px 6px 1px rgb(90 67 32 / 0.2);
+}

@@ -76,3 +76,12 @@ Give each sub-agent:
 "Can Vera tell what this button does, with one hand, without reading?" If the
 picture is not clear at a glance, or looks like another icon on the screen,
 have it redrawn.
+
+## Buttons in the same style
+
+A button that holds a scrapbook icon should match it. Use the `.scrap-btn`
+class in `app/globals.css`: a thick charcoal outline with uneven corners, an
+outlined coloured edge underneath, paper grain, a highlight scribble and a
+slight tilt. Set `--scrap-edge` (edge colour) and `--scrap-tilt` (under 1deg
+for wide buttons) in `style`, and give the element `relative` or `fixed`.
+The start-screen difficulty buttons and the honey-jar button use it.

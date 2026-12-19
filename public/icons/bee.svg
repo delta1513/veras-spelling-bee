@@ -29,11 +29,14 @@
     <circle cx="7" cy="26" r="4" fill="#3f3f47"/>
     <circle cx="24" cy="20" r="4" fill="#3f3f47"/>
     <!-- head -->
-    <path d="M10,57 C9,44 18,38 27,39 C37,40 43,48 42,58 C41,68 33,74 24,74 C15,74 10,67 10,57 Z" fill="#ffe27a" stroke="#3f3f47" stroke-width="4.5"/>
-    <circle cx="23" cy="53" r="6" fill="#fff" stroke="#3f3f47" stroke-width="2.5"/>
-    <circle cx="21.5" cy="54" r="3" fill="#3f3f47"/>
-    <path d="M14,63 Q20,69 27,63" fill="none" stroke="#3f3f47" stroke-width="3"/>
-    <ellipse cx="35" cy="62" rx="3.5" ry="2.5" fill="#f6a0a0" opacity="0.85"/>
+    <path d="M8,57 C7,44 16,38 26,39 C37,40 44,48 43,58 C42,69 34,76 24,76 C14,76 9,68 8,57 Z" fill="#ffe27a" stroke="#3f3f47" stroke-width="4.5"/>
+    <ellipse cx="17" cy="56" rx="3" ry="3.8" fill="#3f3f47"/>
+    <ellipse cx="32" cy="56" rx="3" ry="3.8" fill="#3f3f47"/>
+    <circle cx="16" cy="54.3" r="1.1" fill="#fff"/>
+    <circle cx="31" cy="54.3" r="1.1" fill="#fff"/>
+    <path d="M20,64 Q24.5,68.5 29,64" fill="none" stroke="#3f3f47" stroke-width="2.6"/>
+    <ellipse cx="11.5" cy="63" rx="3.6" ry="2.6" fill="#f6a0a0" opacity="0.9"/>
+    <ellipse cx="37.5" cy="63" rx="3.6" ry="2.6" fill="#f6a0a0" opacity="0.9"/>
   </g>
 </g>
 </svg>

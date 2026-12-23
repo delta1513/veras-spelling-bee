@@ -9,11 +9,14 @@ import { HomeIcon, RestartIcon, TrophyIcon } from "./icons";
 export default function RoundComplete({
   difficulty,
   stats,
+  newBest,
   onReplay,
   onHome,
 }: {
   difficulty: Difficulty;
   stats: RoundStats;
+  /** She beat her high score for this difficulty. */
+  newBest: boolean;
   onReplay: () => void;
   onHome: () => void;
 }) {
@@ -67,7 +70,7 @@ export default function RoundComplete({
           </div>
         </div>
 
-        <ScorePanel stats={stats} />
+        <ScorePanel stats={stats} newBest={newBest} />
       </div>
     </Overlay>
   );

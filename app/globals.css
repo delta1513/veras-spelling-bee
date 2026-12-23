@@ -645,7 +645,51 @@ button {
   animation: star-pop 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
 }
 
+/* Confetti: the outer piece drifts sideways while the inner one flies up,
+   then falls off the bottom of the screen. */
+@keyframes confetti-drift {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(var(--confetti-x));
+  }
+}
+
+@keyframes confetti-fall {
+  0% {
+    transform: translateY(0) rotate(0deg);
+    opacity: 1;
+    animation-timing-function: cubic-bezier(0.15, 0.7, 0.4, 1);
+  }
+  30% {
+    transform: translateY(var(--confetti-up))
+      rotate(calc(var(--confetti-spin) * 0.4));
+    animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.7);
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(105vh) rotate(var(--confetti-spin));
+    opacity: 0;
+  }
+}
+
+.confetti-drift {
+  animation: confetti-drift 3s cubic-bezier(0.1, 0.7, 0.4, 1) both;
+}
+
+.confetti-fall {
+  animation: confetti-fall 3s linear both;
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .confetti-drift,
+  .confetti-fall {
+    display: none;
+  }
+
   .animate-logo-breathe,
   .animate-logo-sway,
   .animate-bob,

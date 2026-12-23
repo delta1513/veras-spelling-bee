@@ -81,6 +81,14 @@ Each word scores the lives the player still holds plus the hints still unused wh
 
 Add `?seed=<number>` to the URL to fix the word order. The tests use it.
 
+## Game history
+
+Every game is saved in `localStorage` under the key `vsb-games-v1`, as a list of `GameRecord` (see `lib/history.ts`), oldest first. A record holds the difficulty, the start and end times, the outcome, the score, the best possible score, the hints, the wrong letters, and the words done. The outcome is `won`, `lost`, or `unfinished`. `Game.tsx` saves the game from the first tap and updates the same record as the game moves on. So a game that Vera leaves part way stays as `unfinished`. A game with no taps is not saved. The data stays on her device. If the saved text is damaged, it moves to `vsb-games-v1-damaged` and a new history starts. No screen shows the full history or a graph yet.
+
+Each difficulty has its own high score: the won game with the highest share of its best possible score (`bestGame`). If Vera wins a game and beats that high score (`isNewBest`), confetti bursts from the stars as the last star lands (`components/Confetti.tsx`). A first win has no high score to beat, and an equal score does not beat it, so they get no confetti. The confetti never takes a touch. Under reduced motion there is no confetti.
+
+The start screen shows each high score on the right side of its difficulty button (`best-<difficulty>`): the three stars and the percentage, the same as on the trophy screen. A difficulty with no win shows only its bees.
+
 ## Honey jar
 
 Every word Vera finishes is saved in `localStorage` under the key `vsb-hive-v1`, as `{ counts, seen, perfect }`. `counts` is how many times each word was finished. `seen` is the words already shown in the Hive. `perfect` is the words she has spelled at least once with no wrong letter (hints do not count as mistakes). `lib/hive.ts` holds `recordWord(word, perfect)`, `loadHive`, `markSeen` and the `useHive` hook. It never throws; with no storage it acts as an empty hive. `Game.tsx` calls `recordWord` once as each word is completed.
@@ -97,6 +105,7 @@ Collected and perfected cells are buttons (the empty ones stay flat). Touching o
 - `components/`: UI parts. `Game.tsx` holds the game logic. `Keyboard.tsx`, `WordDisplay.tsx`, and the overlay files draw the screen. `icons.tsx` holds the icons. `Landing.tsx` is the start screen with the jar button. `HoneyJar.tsx` draws the jar. `Hive.tsx` is the honeycomb of collected words and the big tile modal.
 - `lib/words.ts`: the word list and the difficulty settings.
 - `lib/hive.ts`: the saved collection (honey jar) and its hook.
+- `lib/history.ts`: the saved result of every game, and the high score for each difficulty.
 - `lib/types.ts`: shared types.
 - `data/pictograms.json`: maps each word to an ARASAAC picture id.
 - `public/pictograms/`: the picture for each word.

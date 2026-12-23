@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { playStar } from "@/lib/sounds";
+import Confetti from "./Confetti";
 import { CheckIcon, CrossIcon, LightbulbIcon, StarIcon } from "./icons";
 
 export interface RoundStats {
@@ -15,18 +16,20 @@ export interface RoundStats {
   maxScore: number;
 }
 
+type Score = Pick<RoundStats, "score" | "maxScore">;
+
 const COUNT_MS = 1500;
 const FIRST_STAR_MS = 400;
 const STAR_GAP_MS = 450;
-const STAR_COUNT = 3;
+export const STAR_COUNT = 3;
 
 /** The share of the best possible score, as a whole percentage. */
-function percentOf({ score, maxScore }: RoundStats): number {
+export function percentOf({ score, maxScore }: Score): number {
   return maxScore > 0 ? Math.round((score / maxScore) * 100) : 0;
 }
 
 /** Perfect is 3 stars, 70% or more is 2, and a finished round always gets 1. */
-export function starsFor({ score, maxScore }: RoundStats): number {
+export function starsFor({ score, maxScore }: Score): number {
   const ratio = maxScore > 0 ? score / maxScore : 0;
   if (ratio >= 1) return 3;
   if (ratio >= 0.7) return 2;
@@ -36,12 +39,21 @@ export function starsFor({ score, maxScore }: RoundStats): number {
 /**
  * Score card for the trophy screen. No sentences: each row is an icon and a
  * number, and three stars pop in to show how close the round was to perfect.
+ * On a new high score, confetti bursts from the stars as the last one lands.
  */
-export default function ScorePanel({ stats }: { stats: RoundStats }) {
+export default function ScorePanel({
+  stats,
+  newBest,
+}: {
+  stats: RoundStats;
+  newBest: boolean;
+}) {
   const target = percentOf(stats);
   const earnedCount = starsFor(stats);
   const [shownStars, setShownStars] = useState(0);
   const [shown, setShown] = useState(0);
+  const starsRef = useRef<HTMLDivElement>(null);
+  const [burst, setBurst] = useState<{ x: number; y: number } | null>(null);
 
   useEffect(() => {
     const reduced = window.matchMedia(
@@ -62,6 +74,13 @@ export default function ScorePanel({ stats }: { stats: RoundStats }) {
         window.setTimeout(() => {
           setShownStars(i + 1);
           if (i < earnedCount) playStar(i);
+          if (newBest && i === STAR_COUNT - 1 && starsRef.current) {
+            const box = starsRef.current.getBoundingClientRect();
+            setBurst({
+              x: box.left + box.width / 2,
+              y: box.top + box.height / 2,
+            });
+          }
         }, FIRST_STAR_MS + i * STAR_GAP_MS),
       );
     }
@@ -83,7 +102,7 @@ export default function ScorePanel({ stats }: { stats: RoundStats }) {
       timers.forEach((id) => window.clearTimeout(id));
       window.cancelAnimationFrame(frame);
     };
-  }, [target, earnedCount]);
+  }, [target, earnedCount, newBest]);
 
   const rows = [
     {
@@ -115,6 +134,7 @@ export default function ScorePanel({ stats }: { stats: RoundStats }) {
       data-score={stats.score}
       data-max-score={stats.maxScore}
       data-percent={target}
+      data-new-best={newBest}
       className="flex w-full max-w-xs flex-col gap-5 rounded-3xl bg-white/90 p-5 shadow-lg roomy:max-w-sm roomy:p-7"
     >
       <table className="w-full border-separate border-spacing-y-2">
@@ -139,6 +159,7 @@ export default function ScorePanel({ stats }: { stats: RoundStats }) {
 
       <div className="flex flex-col items-center gap-1">
         <div
+          ref={starsRef}
           data-testid="score-stars"
           data-stars={earnedCount}
           className="flex items-end justify-center gap-2"
@@ -169,6 +190,8 @@ export default function ScorePanel({ stats }: { stats: RoundStats }) {
           {Math.round(shown)}%
         </p>
       </div>
+
+      {burst && <Confetti x={burst.x} y={burst.y} />}
     </section>
   );
 }

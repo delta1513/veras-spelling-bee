@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { flyLetter } from "@/lib/flyLetter";
+import { isNewBest, loadGames, saveGame } from "@/lib/history";
 import { recordWord } from "@/lib/hive";
 import {
   playClick,
@@ -52,6 +53,9 @@ export const CELEBRATE_MS = 1500;
 export const FAIL_DELAY_MS = 900;
 
 interface State {
+  /** Identifies this game in the saved history. */
+  gameId: string;
+  startedAt: number;
   /** This round's words, in the order they will be played. */
   words: string[];
   wordIndex: number;
@@ -87,7 +91,11 @@ function seedFromUrl(): number | undefined {
 function startRound(difficulty: Difficulty): State {
   const config = DIFFICULTIES[difficulty];
   const words = roundWords(difficulty, seedFromUrl());
+  const startedAt = Date.now();
   return {
+    // Not crypto.randomUUID: that is missing on plain http and older iPads.
+    gameId: `${startedAt}-${Math.random().toString(36).slice(2, 8)}`,
+    startedAt,
     words,
     wordIndex: 0,
     slots: buildSlots(words[0], difficulty),
@@ -155,6 +163,54 @@ export default function Game({
     // Only the moment the word is finished counts.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [celebratingWord]);
+
+  // Save the game to the history from its first tap, and again as it moves on,
+  // so a game she walks away from is kept too. The last word finishes the game,
+  // even if she never taps through to the trophy.
+  const { gameId, startedAt, score, totalHints, totalWrong, wordsDone } = state;
+  const wordsTotal = state.words.length;
+  const maxScore = wordsTotal * (config.lives + MAX_HINTS);
+  const outcome =
+    wordsDone === wordsTotal ? "won" : state.lives <= 0 ? "lost" : "unfinished";
+  const touched =
+    wordsDone + totalHints + totalWrong > 0 ||
+    state.slots.some((slot) => slot.blank && slot.filled);
+  useEffect(() => {
+    if (!touched) return;
+    saveGame({
+      id: gameId,
+      difficulty,
+      startedAt,
+      endedAt: Date.now(),
+      outcome,
+      score,
+      maxScore,
+      hints: totalHints,
+      wrong: totalWrong,
+      wordsDone,
+      wordsTotal,
+    });
+  }, [
+    touched,
+    gameId,
+    difficulty,
+    startedAt,
+    outcome,
+    score,
+    maxScore,
+    totalHints,
+    totalWrong,
+    wordsDone,
+    wordsTotal,
+  ]);
+
+  const roundComplete = state.phase === "roundComplete";
+  const newBest = useMemo(
+    () =>
+      roundComplete &&
+      isNewBest(loadGames(), { id: gameId, difficulty, score, maxScore }),
+    [roundComplete, gameId, difficulty, score, maxScore],
+  );
 
   // The sad trombone plays as the fail overlay appears.
   useEffect(() => {
@@ -472,7 +528,7 @@ export default function Game({
       {state.phase === "gameOver" && (
         <FailOverlay word={word} slots={state.slots} onRestart={handleRestart} onHome={onHome} />
       )}
-      {state.phase === "roundComplete" && (
+      {roundComplete && (
         <RoundComplete
           difficulty={difficulty}
           stats={{
@@ -480,8 +536,9 @@ export default function Game({
             wrong: state.totalWrong,
             right: state.wordsDone,
             score: state.score,
-            maxScore: state.words.length * (config.lives + MAX_HINTS),
+            maxScore,
           }}
+          newBest={newBest}
           onReplay={handleRestart}
           onHome={onHome}
         />

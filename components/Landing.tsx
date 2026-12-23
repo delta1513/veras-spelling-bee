@@ -6,8 +6,10 @@ import type { Difficulty } from "@/lib/types";
 import HiveBackground from "./HiveBackground";
 import { ALL_WORDS, DIFFICULTY_ORDER } from "@/lib/words";
 import { ALL_GAME_WORDS, collectedCount, newWords, useHive } from "@/lib/hive";
+import { bestGame, useGames, type GameRecord } from "@/lib/history";
 import HoneyJar from "./HoneyJar";
-import { PlusIcon } from "./icons";
+import { STAR_COUNT, percentOf, starsFor } from "./ScorePanel";
+import { PlusIcon, StarIcon } from "./icons";
 
 /**
  * Difficulty is communicated by colour and by how many bees are on the button.
@@ -20,6 +22,31 @@ export const LEVEL_STYLES: Record<Difficulty, { bees: number; className: string;
   expert: { bees: 4, className: "bg-[#e05252] border-[#b73b3b]", edge: "#b73b3b", tilt: "0.6deg" },
 };
 
+/** Her high score for one level: the same stars and percentage as the trophy screen. */
+function HighScore({ game }: { game: GameRecord }) {
+  const stars = starsFor(game);
+  return (
+    <span
+      data-testid={`best-${game.difficulty}`}
+      data-stars={stars}
+      className="flex shrink-0 flex-col items-center rounded-2xl bg-white/90 px-1.5 py-1 roomy:px-4 roomy:py-2 spacious:px-3 spacious:py-1"
+    >
+      <span className="flex">
+        {Array.from({ length: STAR_COUNT }, (_, i) => (
+          <StarIcon
+            key={i}
+            earned={i < stars}
+            className="h-6 w-6 roomy:h-10 roomy:w-10 spacious:h-9 spacious:w-9"
+          />
+        ))}
+      </span>
+      <span className="text-lg font-black leading-tight tabular-nums text-[color:var(--color-ink)] roomy:text-2xl roomy:leading-tight spacious:text-xl spacious:leading-tight">
+        {percentOf(game)}%
+      </span>
+    </span>
+  );
+}
+
 export default function Landing({
   onStart,
   onHive,
@@ -30,6 +57,7 @@ export default function Landing({
   onAbout: () => void;
 }) {
   const hive = useHive();
+  const games = useGames();
   const collected = collectedCount(hive);
   const hasNew = newWords(hive).length > 0;
   // Always a visible sliver once anything is collected.
@@ -65,6 +93,7 @@ export default function Landing({
       <div className="flex w-full flex-col gap-5 roomy:gap-6">
         {DIFFICULTY_ORDER.map((difficulty) => {
           const { bees, className, edge, tilt } = LEVEL_STYLES[difficulty];
+          const best = bestGame(games, difficulty);
           return (
             <button
               key={difficulty}
@@ -76,19 +105,22 @@ export default function Landing({
               data-testid={`difficulty-${difficulty}`}
               aria-label={difficulty}
               style={{ "--scrap-edge": edge, "--scrap-tilt": tilt } as CSSProperties}
-              className={`scrap-btn relative flex min-h-20 items-center justify-center gap-2 px-4 text-4xl roomy:min-h-28 roomy:gap-4 spacious:min-h-[5.5rem] ${className}`}
+              className={`scrap-btn relative flex min-h-20 items-center justify-center gap-2 px-3 text-4xl roomy:min-h-28 roomy:gap-4 roomy:px-4 spacious:min-h-[5.5rem] ${className}`}
             >
-              {Array.from({ length: bees }, (_, i) => (
-                /* eslint-disable-next-line @next/next/no-img-element */
-                <img
-                  key={i}
-                  src="/icons/bee.svg"
-                  alt=""
-                  width={52}
-                  height={52}
-                  className="h-12 w-12 object-contain roomy:h-16 roomy:w-16"
-                />
-              ))}
+              <span className="flex flex-1 items-center justify-center gap-1.5 roomy:gap-4">
+                {Array.from({ length: bees }, (_, i) => (
+                  /* eslint-disable-next-line @next/next/no-img-element */
+                  <img
+                    key={i}
+                    src="/icons/bee.svg"
+                    alt=""
+                    width={52}
+                    height={52}
+                    className="h-12 w-12 object-contain roomy:h-16 roomy:w-16"
+                  />
+                ))}
+              </span>
+              {best && <HighScore game={best} />}
             </button>
           );
         })}

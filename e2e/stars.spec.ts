@@ -49,9 +49,9 @@ test("a perfect round earns 3 stars, all shown, with 3 star sounds", async ({
   expect(await starSounds(page)).toBe(3);
 });
 
-test("a round at 80% or more earns 2 stars and 2 sounds", async ({ page }) => {
+test("a round at 70% or more earns 2 stars and 2 sounds", async ({ page }) => {
   await startEasy(page);
-  await playRound(page, 1); // 113 / 120 = 94%
+  await playRound(page, 5); // 85 / 120 = 71%
   await expect(page.getByTestId("score-stars")).toHaveAttribute(
     "data-stars",
     "2",
@@ -74,7 +74,7 @@ test("a round at 80% or more earns 2 stars and 2 sounds", async ({ page }) => {
 
 test("a low-score round earns 1 star and exactly 1 sound", async ({ page }) => {
   await startEasy(page);
-  await playRound(page, 4); // 92 / 120 = 77%
+  await playRound(page, 6); // 78 / 120 = 65%
   await expect(page.getByTestId("score-stars")).toHaveAttribute(
     "data-stars",
     "1",
@@ -92,7 +92,7 @@ test("a low-score round earns 1 star and exactly 1 sound", async ({ page }) => {
     "data-earned",
     "false",
   );
-  await expect(page.getByTestId("score-percent")).toHaveText("77%");
+  await expect(page.getByTestId("score-percent")).toHaveText("65%");
   expect(await starSounds(page)).toBe(1);
 });
 

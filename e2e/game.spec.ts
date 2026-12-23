@@ -212,7 +212,7 @@ test("spending every hint and all but one life on a word scores just 1 point for
     "data-value",
     "4",
   );
-  // 94% is short of perfect but at least 80%.
+  // 94% is short of perfect but at least 70%.
   await expect(page.getByTestId("score-stars")).toHaveAttribute(
     "data-stars",
     "2",

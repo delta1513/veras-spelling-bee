@@ -25,11 +25,11 @@ function percentOf({ score, maxScore }: RoundStats): number {
   return maxScore > 0 ? Math.round((score / maxScore) * 100) : 0;
 }
 
-/** Perfect is 3 stars, 80% or more is 2, and a finished round always gets 1. */
+/** Perfect is 3 stars, 70% or more is 2, and a finished round always gets 1. */
 export function starsFor({ score, maxScore }: RoundStats): number {
   const ratio = maxScore > 0 ? score / maxScore : 0;
   if (ratio >= 1) return 3;
-  if (ratio >= 0.8) return 2;
+  if (ratio >= 0.7) return 2;
   return 1;
 }
 

@@ -22,12 +22,22 @@ export const LEVEL_STYLES: Record<Difficulty, { bees: number; className: string;
   expert: { bees: 4, className: "bg-[#e05252] border-[#b73b3b]", edge: "#b73b3b", tilt: "0.6deg" },
 };
 
-/** Her high score for one level: the same stars and percentage as the trophy screen. */
-function HighScore({ game }: { game: GameRecord }) {
-  const stars = starsFor(game);
+/**
+ * Her high score for one level: the same stars and percentage as the trophy
+ * screen. With no win yet it shows three grey stars and 0%, so the bees sit in
+ * the same place on every button.
+ */
+function HighScore({
+  difficulty,
+  game,
+}: {
+  difficulty: Difficulty;
+  game: GameRecord | null;
+}) {
+  const stars = game ? starsFor(game) : 0;
   return (
     <span
-      data-testid={`best-${game.difficulty}`}
+      data-testid={`best-${difficulty}`}
       data-stars={stars}
       className="flex shrink-0 flex-col items-center rounded-2xl bg-white/90 px-1.5 py-1 roomy:px-4 roomy:py-2 spacious:px-3 spacious:py-1"
     >
@@ -41,7 +51,7 @@ function HighScore({ game }: { game: GameRecord }) {
         ))}
       </span>
       <span className="text-lg font-black leading-tight tabular-nums text-[color:var(--color-ink)] roomy:text-2xl roomy:leading-tight spacious:text-xl spacious:leading-tight">
-        {percentOf(game)}%
+        {game ? percentOf(game) : 0}%
       </span>
     </span>
   );
@@ -120,7 +130,7 @@ export default function Landing({
                   />
                 ))}
               </span>
-              {best && <HighScore game={best} />}
+              <HighScore difficulty={difficulty} game={best} />
             </button>
           );
         })}

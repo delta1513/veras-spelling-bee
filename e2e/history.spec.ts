@@ -190,16 +190,34 @@ test("the start screen shows the stars and percentage of each high score", async
     await expect(best).toHaveAttribute("data-stars", stars);
     await expect(best).toHaveText(percent);
   }
-  await expect(page.getByTestId("best-expert")).toHaveCount(0);
+  // Only a loss, so still empty.
+  await expect(page.getByTestId("best-expert")).toHaveAttribute("data-stars", "0");
+  await expect(page.getByTestId("best-expert")).toHaveText("0%");
   await expectInViewport(page, ["best-easy", "best-medium", "best-hard"]);
   await expectNoScroll(page);
 });
 
-test("a new high score is on the start screen straight after the game", async ({
+test("a first win fills the empty stars without moving the bees", async ({
   page,
 }) => {
+  const beePositions = () =>
+    page
+      .locator('[data-testid^="difficulty-"] img')
+      .evaluateAll((bees) =>
+        bees.map((bee) => Math.round(bee.getBoundingClientRect().x)),
+      );
+  await page.goto("/");
+  for (const difficulty of ["easy", "medium", "hard", "expert"]) {
+    const best = page.getByTestId(`best-${difficulty}`);
+    await expect(best).toHaveAttribute("data-stars", "0");
+    await expect(best).toHaveText("0%");
+  }
+  const before = await beePositions();
+  expect(before).toHaveLength(10);
+
   await start(page, "easy");
   await finishRound(page, 1);
   await page.getByTestId("btn-home-overlay").click();
   await expect(page.getByTestId("best-easy")).toHaveText("94%");
+  expect(await beePositions()).toEqual(before);
 });

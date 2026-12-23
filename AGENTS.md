@@ -87,7 +87,7 @@ Every game is saved in `localStorage` under the key `vsb-games-v1`, as a list of
 
 Each difficulty has its own high score: the won game with the highest share of its best possible score (`bestGame`). If Vera wins a game and beats that high score (`isNewBest`), confetti bursts from the stars as the last star lands (`components/Confetti.tsx`). A first win has no high score to beat, and an equal score does not beat it, so they get no confetti. The confetti never takes a touch. Under reduced motion there is no confetti.
 
-The start screen shows each high score on the right side of its difficulty button (`best-<difficulty>`): the three stars and the percentage, the same as on the trophy screen. A difficulty with no win shows only its bees.
+The start screen shows each high score on the right side of its difficulty button (`best-<difficulty>`): the three stars and the percentage, the same as on the trophy screen. A difficulty with no win shows three grey stars and 0%, so the bees never move.
 
 ## Honey jar
 
